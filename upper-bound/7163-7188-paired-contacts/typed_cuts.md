@@ -1,0 +1,17 @@
+# Small cuts in two circles with disjoint terminal neighborhoods
+
+The [local obstruction](direct_contracted_obstruction.md) uses checker sites that are adjacent to contacts on both circles. The following construction excludes all sufficiently small violating cuts with probability tending to one at circle weight $1/2$. The proof includes growing sublinear sets. The estimate leaves cuts above a fixed density for a separate argument.
+
+Use $q$ checker sites on each circle, with $q$ a multiple of $L$. The marked gap of each period lies between its last position and position zero of the next period. The two sites adjacent to it are the local exposure positions $0,L-1$. Choose two further, foreign exposure positions. For $L=8$ use $2,5$ and for $L=10$ use $3,6$. On the first circle label the local exposures $A$, the foreign exposures $B$ and all others $O$. Exchange the roles of $A,B$ on the second circle. Identify checkers by three independent uniform bijections within the three types. Each identified exposure site is adjacent to precisely one marked gap across the two circles.
+
+Let $S$ be a nonempty proper set of $s$ checker sites. Let $r_i$ count its one-runs in circle $i$, $r=r_1+r_2$, so the number of crossing unsubdivided gaps is $2r$. Write $e$ for the number of exposed sites of $S$, and $a_i$ for the number of marked gaps in circle $i$ whose two neighbouring checkers are both in $S$. The number of marked gaps touched by $S$ is exactly $T=e-a_1-a_2$. A violating cut, after assigning contacts in monochromatic gaps the adjacent checker colour, must have $r<T$: the weighted cut is $r$, and $T$ bounds the number of terminals of the chosen colour. Resetting one contact never reduces a positive violation deficit, since its cut cost drops by one and its side's terminal count changes by at most one.
+
+For any one-run of length $h$, count all exposed positions it contains, subtracting one for each complete marked gap in its interior. The result is at most $3h/L+1$. The [finite checker](typed_cuts.py) tests every start and each length from 1 to $L$. Extending a nonempty run by one whole period adds four exposed sites and exactly one internal marked gap, proving the assertion for all lengths. Hence $e-a_i\le3s/L+r_i$. Combining the two inequalities gives
+
+$$T\le 3s/L+r/2,\qquad r<T\ \Longrightarrow\ r<\kappa s,\quad \kappa=6/L<1.$$
+
+Let $p=\min(2/L,(L-4)/L)$ be the least type density. For two fixed circular words with $s$ ones, the probability of matching is zero if their type counts differ. Otherwise it is $\prod_j\binom{q_j}{s_j}^{-1}\le (s/(pq))^s$. For $s\le q/2$ the [circular-run count](direct_contracted.md) gives at most $4\cdot4^s(2eq/r)^r$ word pairs for fixed positive run counts summing to $r$. The displayed function increases with $r\le\kappa s$. After summing over at most $s^2$ choices of run counts, the expected number of implicated sets of size $s$ is at most
+
+$$4s^2\left[C(s/q)^{1-\kappa}\right]^s,\qquad C=(4/p)(2e/\kappa)^\kappa.$$
+
+Choose a fixed $x_0>0$ with $C x_0^{1-\kappa}<1/2$. On $1\le s\le x_0q$, these expectations are dominated by a summable sequence and tend to zero for every fixed $s$. Their sum tends to zero. Complementing colours handles cuts with fewer than $x_0q$ zero sites as well. This proves the small-cut part of the amplifier requirement without invoking the disputed random model. A bound for the intervening checker densities is still needed to infer a TSP hardness result from this particular construction.

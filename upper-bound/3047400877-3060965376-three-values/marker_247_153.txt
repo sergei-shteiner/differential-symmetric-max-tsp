@@ -1,0 +1,10 @@
+# expansion 247/153
+p 1/250 4/25 87/100000 13/20 1/1000 3/4 23/20000 17/20 33/25000 19/20 1 1
+fallback 0
+split 3302: x
+split 3312: x
+split 3302:0 A
+split 3312:0 A
+split 3302:00 B
+split 3302:01 B
+split 3312:00 B

@@ -1,0 +1,11 @@
+# A three-price hardness ceiling of 826590001/830269440
+
+Assuming $P\ne NP$, every differential guarantee strictly above **$826590001/830269440$ (99.556837958531%)** is impossible for a deterministic polynomial-time symmetric Max-TSP algorithm on prices $0,83,134$. The ceiling applies to three-valued and unrestricted symmetric instances. Shifting every price by 134 gives the metric palette $134,217,268$. Compared with the [preceding ceiling](../357782255-359374848-three-values/README.md), the decrease is 54917/991104491520 in differential ratio.
+
+The 252-contact graph and the tour reduction are inherited. The new term charges the ordinary single crossings in the second circle using their larger forbidden set. The certificate uses two partitions and 342 additional midpoint splits. The strengthened argument certifies terminal expansion $134/83$. The rational checker covers 18,889 final boxes and 75,556 endpoint pairs. It uses the correction on 13,761 boxes and finds a uniform upper bound $-17042961/10^{15}$ on the exponent. The small-cut argument covers the region below $10^{-7}$. [Three-stage depletion proof](../826590001-830269440-three-values/ordinary-singles.md) · [Certificate](marker_134_83.txt)
+
+For the signal half-price $D=134$ and rail half-price $R=83$ the per-sheet honest budget is $252(9D+63R)=1621620$. The unchanged uniform witness sum is 1,757,344 pins over 32,768 words. Hence the limiting ceiling is $1-D\cdot1757344/(32768\cdot1621620)=826590001/830269440$. The strict threshold allows the source error and YES cycle-opening loss to fit within the required separation. [Every-tour transfer](../1048942039-1053609984-three-values/README.md) · [Lean price specialization](marked_bound.lean)
+
+## Reproduction
+
+Run `python3 -B verify_record.py --circles-only` for the rational expansion proof or `python3 -B verify_record.py` for the full check with Lean 4.14. A full run checks the pin witnesses, 5,303 local contact states, and 25 physical tours on 145,152 cities. The finite-population sampling proof, source reduction, and assembly use the linked combinatorial arguments. The separate `python3 -B check_exposure.py` test enumerates the three nested prefixes and their finite remainder. [Runner](verify_record.py) · [Prefix checks](check_exposure.py)

@@ -1,0 +1,31 @@
+# A differential ceiling of 37622936419/37779778560 for three fixed prices
+
+Let $\lambda=1012974/1012727$ be the certified terminal expansion for the period 44544545, and let $r=1/\lambda$. No deterministic polynomial-time algorithm can achieve a fixed differential guarantee strictly exceeding $37622936419/37779778560$, assuming $P\ne NP$, on the single fixed palette $\{0,2r,2\}$. Adding two to every edge gives the metric palette $\{2,2+2r,4\}$. For binary weights and for the evenly spaced metric palette $\{2,3,4\}$, the preceding construction gives $2159/2168$.
+
+The three-price family is a subclass of the unrestricted symmetric problem, so the same ceiling applies when arbitrarily many rational weights are allowed. [Binary ceiling and circle expansion](../2159-2168-consistency-circles/README.md)
+
+## Local rewards
+
+Use the eight-city selector with edges 04, 06, 15, 17, 25, 26, 34, 37 and 45. In a checker every internal edge has reward $2r$. In a contact precisely the two internal edges 15 and 17 have reward $2r$, while the other seven have reward 2. Every circle connection earns $2r$, split as $r$ at each end. Every hub connection earns 2, split as one at each end. Every other edge earns zero. The canonical paths are $0,6,2,5,4,3,7,1$ and $2,6,0,4,5,1,7,3$. Counting their incident exterior halves, either checker mode costs $16r$, and either contact mode costs $12+4r$.
+
+For any tour let $F$ be its internal positive edges in a selector and $d_i$ its positive exterior degree at port $i$. Since the tour contains cities outside the selector, $F$ is a linear forest. A rail port has at most one exterior positive edge. A signal port has up to two. The local score is the reward of $F$ plus the sum of the incident exterior halves. Its deficit from the corresponding canonical budget is at least the smaller weighted Hamming distance between $(d_i\bmod2)_{i=0}^3$ and profiles 1100, 0011. Charge $r$ for each rail discrepancy and one for each signal discrepancy. The finite verifier checks every one of 3968 checker and 5304 contact observations directly using integers. This bound holds for every local restriction of a Hamiltonian tour. [Python enumeration](verify_rewards.py) · [Lean enumeration](weighted_selector.lean)
+
+## Hardness transfer
+
+Keep the balanced simplex-code source, labelled 45-edge parity test, arbitrarily high-girth finite cover and consistency graphs of the preceding reduction. [Signed source and parity graph](../1566361-1572864-parity-graph/parity_graph.md) · [Expansion for all cuts](../2159-2168-consistency-circles/README.md#a-cut-bound-for-every-contact-labelling) Let $h$ be the number of sheets and $m$ the number of source blocks after fixed repetitions. Across all blocks there are $45hm$ contacts and $(35/16)45hm$ checkers. The sum of their canonical budgets equals $Nhm$, where $N=45(12+39r)=774780615/337658$. Each used positive edge is counted exactly once by the sum of local scores.
+
+An arbitrary tour of reward $W$ rounds to profiles with $Nhm-W\ge u+rJ$ where $u$ counts locally odd hubs and $J$ counts broken circle predictions. Each odd hub consumes a distinct signal discrepancy because actual exterior hub degrees sum to an even number. Each broken prediction consumes a distinct rail discrepancy because both observations on its connecting edge agree. Round each source variable to its majority, with the usual reversal on the second circle. If $c$ lifted contacts change, terminal expansion gives $J\ge\lambda c$, so $Nhm-W\ge u+c$. Independent odd pins from the decoded assignment lift to an independent set upstairs. Each changed contact can repair at most one pinned hub, and all other pins are among the $u$ local odd hubs.
+
+The known sum of independent pins is 19509 over the 2048 equally likely syndromes, and every base score is at most 15. With signed-word total-variation error $\eta$, every NO tour therefore earns at most $(N-19509/2048+15\eta)hm$. In YES use a consistent witnessing assignment. Complete the canonical paths and variable circles into positive cycles on satisfied blocks. Break each variable cycle once and at most $45h/g$ block cycles per satisfied block for cover girth $g$. In each failed block leave at most $45h$ idle paths open. In forming these ideal scores each of the two ends of each open path can be missing at most one unit at a signal, hence the missing halves cost at most $2\cdot45h$ per failed block. Each cycle break costs at most two. Joining the remaining paths incurs zero further loss since every connector has nonnegative reward. The resulting YES tour has reward at least $Nhm-2v-90hm/g-90h f$, where $v$ counts source variables and $f$ counts failed blocks. Bounded source degrees, arbitrarily large fixed girth and uniform finite repetitions make all three errors arbitrarily small relative to $hm$.
+
+Nonnegative tour rewards imply that a differential $\alpha$-algorithm earns at least $\alpha$ times the YES maximum. Strict promise separation gives the stated ceiling $1-(19509/2048)/N$. The improvement over $2159/2168$ is $1969331/10238319989760$, or approximately 0.000019235 percentage points. Circle edges earn the intermediate reward, hub edges earn two, and all edges outside the sparse positive graph earn zero. The inner price $2r$ lies strictly above the midpoint 1. This gives the bound for the class allowing arbitrary ternary weights and for this particular fixed triple.
+
+## Verification scope
+
+From the repository root with Python 3.10+ and Lean 4.14.0 on the command path, run
+
+```sh
+python3 -B upper-bound/37622936419-37779778560-three-values/verify_rewards.py
+```
+
+The runner checks both canonical paths and every feasible combination of internal forest and external degrees. It also replays the 40-rectangle expansion certificate and the parity graph enumeration used by both ceilings. Lean proves the local weighted inequality, the independent-pin charging inequality for a common majority assignment, and the finite NO arithmetic. The reduction also uses the written proof of the circle expansion, the external source hardness theorem and the high-girth YES assembly. A full formalization of these steps in Lean remains open. [Local proof](weighted_selector.lean) · [Weighted transfer](ternary_rail.lean) · [Underlying circle proof](../2159-2168-consistency-circles/README.md)

@@ -1,0 +1,35 @@
+# The ten-vertex bipartite predicate and its high-girth covers
+
+A polynomial-time differential guarantee strictly greater than
+
+$$\frac{132583}{133120}=0.9959660456730769\ldots$$
+
+for the symmetric binary-weight tour problem would imply $P=NP$. The previous three-price embeddings give the same ceiling for exactly three prescribed rational prices and for the corresponding three-price metrics. The finite predicate has fifteen input bits. The number of cities in the hard tour instances grows with the source instance.
+
+Use the [cycle-space reduction](vector_cycle.md), with the following changes. Fix a simple connected cubic bipartite base graph $B$ with $k$ edges and edge connectivity three. Its cycle space supplies the same pairwise independent hard predicate as before. For each signed block of the CSP create $D$ occurrences of each of its $k$ coordinates, all with that same sign. Replace its parity hubs and edge contacts by the corresponding vertices and edges of a $D$-sheet covering graph $H$ of $B$. The two ports of each contact wire to the hubs at the ends of its lifted edge. Consistency circles apply to the enlarged occurrence lists. Every global assignment gives the same lifted bit on all $D$ copies of each base edge. Arbitrary tours may round to unrelated bits across these copies.
+
+For exactly three prices $\{0,1,2\}$, double every binary reward and set a single formerly zero edge to one. In YES a tour with an $\alpha$ differential guarantee has reward at least $\alpha$ times the doubled YES lower bound since the new minimum tour value is nonnegative. In NO every tour earns at most the doubled NO upper bound plus one. For each fixed strict margin the gap grows linearly, so this change preserves the contradiction. Shifting every edge up by two gives the metric prices $\{2,3,4\}$ and preserves the differential ratio because each tour uses the same number of edges.
+
+Choose $H$ to have arbitrarily large girth $g$. One elementary construction edge-colours $B$ with three perfect matchings (by repeated Hall matching removal). Use the three fixed-point-free involutions of a cubic Cayley graph of girth at least $g$ as in the [tree proof](vector_cycle.md). A lifted edge of colour $i$ from $(v,h)$ has other end $(w,s_i h)$, where $vw$ is the base edge of that colour. This is a cover. Any short cycle would project to a nonempty reduced word in the involutions, a contradiction. Connectivity of the cover is unnecessary.
+
+If a base word is in the cycle space, its lift is an even edge set in $H$. Its circuits require at most $kD/g$ breaks. The completeness error per lifted contact can be arbitrarily small just as before, with $D,g$ fixed before the source reduction. To unweight and sign-balance the source, first use the bounded-repetition procedure in the [cycle-space proof](vector_cycle.md), then introduce the $D$ copies. Multiplicity remains bounded as a function of the fixed tolerance.
+
+For soundness, the rounding and majority argument still bounds $2l$ below by the sum of $F_H(a^\uparrow)$ over the base blocks, where $l$ is the number of missed unit rewards, and $a^\uparrow$ is the lifted word of a single global assignment. If $T$ is the syndrome of the base word, its lift is exactly $T\times[D]$. For every $T$,
+
+$$\nu(H[T\times[D]])=D\nu(B[T]).$$
+
+The lifts of a base matching give the lower bound. For the upper bound lift a minimum vertex cover of the bipartite graph $B[T]$. Its $D$ copies cover every edge upstairs. König's theorem gives the required equality. Consequently $F_H(a^\uparrow)=D(|T|-\nu(B[T]))=DF_B(a)$ for **every** global assignment. All $N=26Dkm$ cities are accounted for as in the original compiler. Thus the limiting hardness ceiling is $1-\mathbb E F_B/(52k)$, with no subtraction for short cycles in $B$.
+
+There is a shorter soundness certificate that avoids matching theory in the cover. For each syndrome $T$, exhibit an independent subset $I\subseteq T$ of size $F_B(a)$. All $D|I|$ vertices of its inverse image are initially odd. Flipping the bit of one lifted edge damages at most one of these vertices since its projected edge has at most one end in $I$. Therefore every locally rounded word $b$ satisfies $|T_H(b)|+d_H(a^\uparrow,b)\ge D|I|$. The [Lean damage inequality](vector_damage.lean) proves this bound on lost pinned odd vertices for any set of independent pins and any list of edge flips, and proves preservation of independence under projection. For the ten-vertex predicate the [finite Lean certificate](vector_lift.lean) gives an actual independent set of the required cardinality for every one of the 512 even syndromes.
+
+For $B=K_{3,3}$ the row and column halves of $T$ have binomial sizes $X,Y$ conditioned on even $X+Y$. Here $F_B=\max(X,Y)$, with $\mathbb E F_B/k=5/24$. This already gives $1243/1248$.
+
+For the stated improvement, take the five left vertices to have right neighbour sets encoded by the bitmasks $25,7,22,14,25$ on five ordered right vertices. Every vertex has degree three. The explicit graph contains the spanning cycle $0,1,2,3,4,5,6,7,8,9,0$ when left vertices are even and right vertices odd (indices in each part increasing). Its five additional edges are $07,18,25,36,49$. All nonconstant vertex cuts have size at least three; this follows also by the finite enumeration below.
+
+For the 512 even syndromes the count of $F_B$ equal to $0,1,2,3,4,5$ is respectively $1,15,99,221,145,31$. Their sum weighted by the loss is 1611. Hence $\mathbb E F_B/k=1611/(512\cdot15)=537/2560$ and $1-(537/2560)/52=132583/133120$. The finite enumeration uses König's characterization: for an odd subset with left and right masks $x,y$, enumerate every $u\subseteq x$, cover the left part by $x\setminus u$ and the remaining neighbours by $N(u)\cap y$. Minimize that cover size. The graph and all counts are independently checked by [Lean](vector_lift.lean).
+
+There is also a lower bound on the numerical ceiling reachable by this family. Delete one perfect matching of any simple cubic bipartite base. The remaining disjoint even cycles have lengths $h\ge4$. A matching on their odd vertices is also a matching in $B[T]$. On each cycle not covering the entire base, the vertex occupancies are independent and fair. Match consecutive pairs starting from the preceding vacant vertex in each occupied run. The expected number of matches per vertex is
+
+$$\sum_{j=1}^{h/2-1} 2^{-(2j+1)}+2^{-h}/2=(1-2^{-h})/6\ge5/32.$$
+
+The sum counts vertices in even positions within a run; the last term counts the fully occupied cycle. If the cycle spans the entire base, the substring events still use fewer than $h$ coordinates and thus have the same probabilities. Conditioning the global syndrome to be even doubles the probability of the fully occupied cycle and only increases the bound. Therefore $\mathbb E\nu(B[T])\ge5|V(B)|/32$, giving $\mathbb E F_B/k\le11/48$. Even an optimal choice of simple cubic bipartite base with this loss and price accounting cannot yield a ceiling below $1-11/2496=2485/2496\approx99.5593\%$.

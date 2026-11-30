@@ -1,0 +1,29 @@
+# The sharp centred minimum-tour inequality
+
+Let $n\ge4$ and let $w$ be any symmetric rational weights on a complete graph. Let $b$ be the minimum cost of a loopless directed permutation, using $w$ on both orientations. Remove optimum symmetric assignment potentials from $w$, giving reduced costs $w'_{ij}\ge0$. Let $m'$ be the minimum reduced tour cost and $\mu'=2\sum_{i<j}w'_{ij}/(n-1)$ the mean reduced tour cost. Then
+$$
+                         m'\le \frac{n-1}{2(n-2)}\mu'.
+$$
+The coefficient is exact for each $n\ge4$.
+
+An equivalent construction removes all random rotations and treats odd and even $n$ together. In each odd zero cycle fix a vertex $x$. A fair independent sign makes $x$ either a singleton (match the rest) or the centre of the three-vertex path from its predecessor through $x$ to its successor (match the rest). Thus only $x$ changes endpoint multiplicity, between two and zero. For any distinct cities $u,v$, the endpoint counts $q_u,q_v$ either are independent or one of them is constant. Each has mean one, so $\mathbb E(q_uq_v)=1$. If the forest has $p$ paths then $2p=\sum q_u$ and $p\ge2$ since all paths have size at most three. Reweight each forest by $2(p-1)$ before joining its paths. The normalizing constant is $\mathbb E[2(p-1)]=n-2$. The factor cancels the denominator of the conditional joining probability, yielding the edge-probability bound $1/(n-2)$ at every order. The [Lean 4.14 forest module](cheap_forest.lean) follows this construction.
+
+The directed assignment LP has integral optimal permutations. If $a_i,b_j$ are optimal row and column duals, set $s_i=(a_i+b_i)/2$. Averaging the two orientations gives $s_i+s_j\le w_{ij}$ off the diagonal, and $2\sum s_i=b$. Thus $w'_{ij}=w_{ij}-s_i-s_j$ subtracts the same $b$ from every permutation and tour. All arcs in a minimum derangement have reduced cost zero, because their nonnegative reduced costs sum to zero. Its two-cycles use the same undirected edge in opposite directions.
+
+**Lean verification.** Given the attaining assignment and its feasible dual, [assignment_center.lean](assignment_center.lean) proves the reduced costs vanish along the assignment. [cheap_cycles.lean](cheap_cycles.lean) decomposes the permutation, [cheap_forest.lean](cheap_forest.lean) constructs and counts the forests, and [cheap_splice.lean](cheap_splice.lean) applies the oriented path-joining result to actual Hamiltonian tours. [mean_bridge.lean](mean_bridge.lean) proves both the uniform tour mean identity and the minimum bound for depot-rooted tours. Its theorem `MeanBridge.residual_mean` supplies the finite approximation proof with $(n-1)(2m'-\mu')\le 2m'$. Its assignment certificate can be checked independently of the algorithm that produced it.
+
+**Random zero-cost forest.** In each even cycle retain alternate edges, keeping the single edge of a two-cycle. All vertices there have residual endpoint multiplicity $q_u=2-\deg(u)=1$. On an odd cycle of length $s$, a near-perfect matching has one uniformly located isolated vertex ($q=2$ there and $q=1$ elsewhere). In the other mode add a cyclically adjacent edge from the isolated vertex to one of its neighbours. The result has a three-vertex path, with one uniformly located degree-two vertex ($q=0$) and $q=1$ elsewhere. Both modes are forests even for a triangle.
+
+Pair up the odd cycles. In each pair pick the two opposite modes with a fair coin, then independently rotate the local choices. For distinct vertices $u,v$ on the same odd cycle, the mean of $q_uq_v$ over the two modes is exactly one; the two conditional means are $1+2/s$ and $1-2/s$. On the two different cycles of a pair, of sizes $s,t$, it is $1-1/(st)$. Across independent pairs it is one. Even-cycle vertices do not change these bounds.
+
+For any fixed forest with $p\ge2$ paths, including isolated vertices, place the paths in a uniformly random circular order with independently fair orientations. For ends in distinct components the expected multiplicity of joining a specified distinct pair $u,v$ is $q_uq_v/[2(p-1)]$. This also follows by exposing the outgoing oriented end of each component and its uniformly chosen successor, and summing both directions. Thus the formula includes $p=2$ and isolated vertices with $q=2$. For ends in the same component the added-edge count is zero. The construction gives a simple Hamilton cycle when $n\ge4$.
+
+When $n$ is even, $p=n/2$. The averaged probability of adding any edge is at most $1/(n-2)$. For odd $n\ge5$, leave one odd cycle unpaired and select its near-perfect mode with probability $a=(n-1)/(2(n-2))$. Then $p=(n+1)/2$ in the near mode, $p=(n-1)/2$ in the other. In the bound for the joining edges both modes now have the same coefficient:
+$$
+                   a/(n-1)=(1-a)/(n-3)=1/[2(n-2)] .
+$$
+Hence the two conditional products $q_uq_v$ on the unpaired cycle average with equal weights after division by $2(p-1)$. As before their average is at most one, including pairs with exactly one end on the unpaired cycle. This again bounds addition probability by $1/(n-2)$. By nonnegativity and zero cost of the forest the mean constructed tour costs at most $\sum w'_{uv}/(n-2)$, giving the claim. If $n=3$ all centred edges vanish and the tour is exact.
+
+**Sharpness.** Give weight one exactly to the cut separating two vertices from the other $n-2$, weight zero within either part. There is a zero-cost derangement. Every minimum tour crosses the cut twice, and the average tour cost is $4(n-2)/(n-1)$, attaining the coefficient.
+
+For the separate triangle-free subroutine, Bosch-Calvo, Grandoni, Kobayashi and Noguchi state their PTAS for simple undirected graphs with nonnegative rational edge weights. Its bounded local search and weight-reduction steps admit deterministic choices (take the first improving move in a fixed ordering). [Theorem 1 and Algorithm 1](https://arxiv.org/html/2603.09144v1)

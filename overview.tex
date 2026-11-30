@@ -1,0 +1,136 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath,microtype,booktabs,tabularx,tikz,xcolor}
+\usepackage[margin=24mm,top=24mm,bottom=24mm,footskip=11mm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{18262F}
+\definecolor{accent}{HTML}{88412F}
+\definecolor{graytext}{HTML}{485A62}
+\definecolor{rulegray}{HTML}{C4CECF}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={How far toward the longest tour? Differential approximation bounds for symmetric Max-TSP},pdfsubject={Results and verification scope, 1 December 2026},bookmarksnumbered=false}
+\pdfinfoomitdate=1 \pdftrailerid{} \pdfsuppressptexinfo=15
+\newcommand{\kicker}[1]{{\sffamily\small\bfseries\color{accent}#1}\par}
+\newcommand{\headline}[1]{\vspace{3mm}{\fontsize{25}{29}\selectfont\bfseries #1\par}\vspace{5mm}}
+\newcommand{\subhead}[1]{\vspace{2.3mm}{\sffamily\normalsize\bfseries\color{ink}#1\par}\vspace{-1mm}}
+\newcommand{\smallnote}[1]{{\small\color{graytext}#1\par}}
+\newcommand{\refweb}[2]{\href{#1}{#2}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt}\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.27}\linespread{1.085}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\footrulewidth}{0.3pt}
+\fancyfoot[L]{\small\sffamily\color{graytext}Differential approximation bounds for symmetric Max-TSP}
+\fancyfoot[R]{\small\sffamily\color{graytext}\thepage}
+\begin{document}\color{ink}
+\pdfbookmark[1]{The question and current bounds}{overview}
+\kicker{RESEARCH NOTE\quad /\quad 1 DECEMBER 2026}
+\vspace{3mm}{\fontsize{34}{38}\selectfont\bfseries How far toward the longest tour?\par}
+{\Large\color{graytext}Differential approximation bounds for symmetric Max-TSP\par}
+\vspace{4mm}
+How much of the distance from the shortest tour to the longest can an efficient algorithm guarantee? This manuscript gives a deterministic polynomial-time guarantee of \textbf{every fixed ratio below 80\%} for arbitrary rational edge weights. With two distinct weights, the algorithm attains \textbf{$5/6$} (about 83.33\%). At the other end, assuming $P\ne NP$, a hard family with just three weights gives a ceiling of approximately \textbf{99.55665\%}.
+
+\subhead{The scale}
+An instance is a complete undirected graph on $n\ge3$ cities. Each edge has a rational weight. A tour visits every city once and returns to its start. Write $m$ and $M$ for the minimum and maximum tour weights on that instance. A differential guarantee $\rho$ means that the algorithm returns a tour $T$ with
+\[ w(T)\ \ge\ m+\rho(M-m). \]
+If the extremes are 100 and 200 kilometres, a 79.9\% guarantee promises at least 179.9 kilometres on every such instance. When $m=M$, every tour qualifies. Adding the same constant to every edge preserves the guarantee, since each tour uses exactly $n$ edges.
+
+\subhead{Results by input class}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}\toprule
+\textbf{Edge weights} & \textbf{Achievable guarantee} & \textbf{Hardness ceiling}$^{*}$\\\midrule
+Exactly two values & $5/6$, attained & $99.58068\%$\\
+Exactly three values & Every fixed $\rho<4/5$ & $99.55665\%$\\
+Arbitrary rational values & Every fixed $\rho<4/5$ & $99.55665\%$\\\bottomrule
+\end{tabularx}\par\vspace{2pt}
+\smallnote{$^{*}$Rounded for display. Under $P\ne NP$, every fixed ratio strictly above the corresponding exact fraction on page 4 is impossible. The ceiling itself need not be achievable.}
+
+\subhead{Two questions remain}
+Can one polynomial-time algorithm attain exactly $4/5$ for arbitrary weights? Can a three-weight reduction lower the hardness ceiling below 99\%? The current results leave both questions open.
+
+\vspace{4mm}
+\begin{center}
+\begin{tikzpicture}[x=0.32cm,y=1cm, every node/.style={font=\sffamily\footnotesize}]
+  \draw[rulegray,line width=1.5pt] (0,0)--(25,0);
+  \draw[accent,line width=2pt] (0,0)--(5,0);
+  \fill[ink] (0,0) circle (1.7pt);
+  \draw[accent,line width=1pt,fill=white] (5,0) circle (2.1pt);
+  \draw[ink,line width=1.2pt] (24.55665,-0.09)--(24.55665,0.09);
+  \node[above=4pt] at (0,0) {75\%};
+  \node[above=4pt,text=accent] at (5,0) {80\%};
+  \node[above=4pt] at (24.55665,0) {99.55665\%};
+  \node[below=4pt,anchor=north east] at (0.5,0) {Published};
+  \node[below=4pt,anchor=north west,text=accent] at (4.4,0) {Approached from below};
+  \node[below=4pt] at (24.55665,0) {Hardness ceiling};
+\end{tikzpicture}\par
+{\footnotesize\color{graytext}Bounds on the best guaranteed differential ratio for arbitrary weights.}
+\end{center}
+\newpage\pdfbookmark[1]{Algorithmic guarantees}{algorithms}
+\kicker{ALGORITHMIC GUARANTEES}
+\headline{How the guarantee moved beyond 75\%}
+\textbf{Published benchmark.} Amano and Makino proved a differential guarantee of $3/4$ for unrestricted symmetric weights. Monnot, Paschos and Toulouse had previously obtained $3/4$ for two weights. The ordinary maximization problem has a different baseline: for nonnegative weights it asks for $w(T)\ge\alpha M$. Dudycz, Marcinkowski, Paluch and Rybicki proved $\alpha=4/5$ for that problem. [1--3]
+
+\subhead{What changed in the project}
+\begin{tabularx}{\linewidth}{@{}lX@{}}\toprule
+\textbf{Guarantee} & \textbf{Idea and scope}\\\midrule
+$4/5$ & With two values, normalize to zero and one. A graph closure preserves the optimum while allowing added edges to be undone in the output tour. Guessing a bounded number of valuable edges pays for the final rounding.\\
+$7/9-\varepsilon$ & For arbitrary weights, center the instance at a minimum assignment. Compare an ordinary long tour with a second tour assembled from a near-optimal triangle-free cycle cover. The joining edges recover part of the mean tour weight. [4]\\
+$32/41-\varepsilon$ & A fractional degree-two solution with capacity one on each edge yields a stronger estimate on the shortest centered tour. The limiting guarantee reaches about 78.05\%.\\
+$4/5-\varepsilon$ & A smaller edge capacity allows a direct transfer from ordinary approximation. The result holds for every fixed positive $\varepsilon<4/5$.\\\bottomrule
+\end{tabularx}
+
+\subhead{The general transfer}
+Suppose an ordinary deterministic algorithm guarantees $\alpha$ on nonnegative weights. Then \emph{every fixed} $\rho<\alpha$ is attainable differentially on arbitrary rational weights. A capacitated linear program supplies a potential at each city. Subtracting the potentials shifts every tour by the same amount. After clipping negative edge weights to zero, there exists a tour of very small weight relative to the longest. A deterministic repair converts the ordinary algorithm's long tour back to the original instance.
+
+\subhead{How fast one algorithm approaches 80\%}
+The earlier guarantee for a single algorithm had deficit $O(n^{-1/6})$. A weighted extension of a path-rotation argument reduces the bound to $8/(5\sqrt n)+O(1/n)$. [7] Comparing the ordinary candidate against a tour of at least the mean clipped weight improves the leading coefficient again, from $1.6$ to $16/(5\sqrt 5)\approx1.4311$.
+
+On nonnegative inputs a differential guarantee implies the same ordinary guarantee. Thus the suprema of achievable polynomial-time ratios agree. Attainment of 80\% in polynomial time for general weights remains open.
+
+\newpage\pdfbookmark[1]{Two and three prices}{finiteprices}
+\kicker{EXACT ENDPOINTS}
+\headline{When is an exact endpoint possible?}
+\subhead{All two-price inputs}
+The binary guarantee increased from $4/5$ to \textbf{$5/6$}. This applies to every pair of distinct rational prices and every arrangement of the two prices on the complete graph. Berman and Karpinski's ordinary $6/7$ guarantee on binary rewards is one ingredient. [8]
+
+After a sequence of reversible edge additions, a minimum vertex cover in a bipartite graph identifies a clique of high-price edges. One candidate tour earns a bonus proportional to the clique size. A second constructs a tour on the remaining cities, removes certain cities with no incident high edge on that tour, inserts the clique into available gaps, and restores the omitted cities. Taking the better candidate yields the stated differential guarantee. When the difference between the longest and shortest binary tours is small, a bounded search recovers the optimum.
+
+\subhead{Checkable input conditions}
+\textbf{Unequal gaps.} If the smaller gap between successive prices is sufficiently small relative to the larger one, the algorithm attains at least $4/5$. It works for any placement of those prices. The larger gap may be any multiple of the smaller from $2779/5=555.8$ upwards. For example, prices $0,1,2000$ give a guarantee of about 82.40\%. Tours for two binary price masks can be spliced so that one binary score is preserved exactly and the loss in the other is bounded.
+
+\textbf{A large clique at the lowest price.} For three prices, suppose the lower price gap is at least the upper one, and one connected component of the minimum-price edges is a clique containing at least half the cities. The differential guarantee is \textbf{$6/7$} (about 85.71\%). It also holds with a fixed additive deficit in the clique size. A shift in edge prices turns the profitable edges into binary edges across a cut. Exchanging a pair of edges makes it possible to keep those profits when lifting a tour back to its original prices.
+
+\textbf{Prices separated by a cut.} Suppose the cities split into two equal parts, and every crossing price is at least every within-part price. The algorithm attains $4/5$ with arbitrarily many distinct prices. If there are three prices and a separating threshold can be placed at the middle price, the guarantee is $6/7$ for any spacing. The partition can be found in polynomial time.
+
+\textbf{Prices after LP centering.} For arbitrary rational weights, subtract the vertex prices of a capped linear program and clip negative edges to zero. The algorithm attains $4/5$ if the positive prices fit sums of nonnegative vertex charges within a computable error budget, or if a maximum positive 2-matching has sufficiently few edges. The charge test permits arbitrarily large negative cliques before clipping and an unbounded spread among positive prices.
+
+\subhead{The unrestricted case at finite size}
+Adding the triangle-free matching candidate at fixed precision $1/1000$ improves the leading coefficient to about 0.7209. At one million cities the resulting polynomial-time guarantee is \textbf{79.9276\%} after rounding down, up from 79.8391\% and then 79.8561\%. If more running time is available, a second algorithm attains \textbf{exactly 80\%} on all rational weights in $2^{O(\sqrt n\log n)}$ times a polynomial in the input length. The claim for general polynomial time remains every fixed ratio strictly below $4/5$.
+
+\newpage\pdfbookmark[1]{Hardness, evidence and sources}{hardness}
+\kicker{HARDNESS AND EVIDENCE}
+\headline{How three weights limit the guarantee}
+The reduction starts with signed Boolean constraints. Nearly satisfiable inputs give tours close to a known reference weight. For a NO input, an arbitrary tour can be decoded into local Boolean choices. Inconsistencies among those choices incur a measurable loss in tour weight. A gap between the two cases makes an algorithm above the ceiling an algorithm for distinguishing an NP-hard promise. [5]
+
+The final test joins two copies of a 504-contact graph. Across 2,048 parity patterns, the disjoint copies certify 439,432 independently chargeable odd vertices in total. Joining the copies raises this count to 439,441. Fourteen more endpoint exchanges bring it to 439,490. Each bit change can erase at most one such charge. The exact conditional ceilings are
+\[
+ \begin{array}{ll}
+ \text{two weights:} & 52274218043/52494336000,\\[2pt]
+ \text{three weights:} & 7648544581/7682605056.
+ \end{array}
+\]
+The second reduction uses the fixed palette $\{0,96,155\}$. Adding 155 to each edge gives the metric palette $\{155,251,310\}$ with the same differential scores. This hard family also belongs to the unrestricted input class.
+
+\subhead{Comparison and verification}
+Liu, Spalding-Jamieson and Zheng give ordinary $(1,2)$-Min-TSP hardness $2639/2634$ in a 2026 preprint. Reversing the binary objective gives the comparable differential ceiling $2629/2634$, about 99.81017\%. This conversion is the project's interpretation of their Theorem 1.1. [6]
+
+The repository contains written proofs, Lean 4.14 modules and independent finite checks. The new general algorithm's checked lemmas cover dual certificates, layer moments, endpoint estimates and the final error budget. The hardness checks include the pin witnesses for all 32,768 signed words and the finite numerical certificates. External algorithm and hardness theorems, parts of the graph constructions, and the final running-time arguments are supplied by the written proofs. The README identifies the reproducible entry points.
+
+\subhead{Selected sources}
+{\footnotesize\setlength{\parskip}{2pt}
+[1] Y. Amano and K. Makino. \refweb{https://doi.org/10.1016/j.tcs.2025.115435}{A $3/4$ differential approximation algorithm for traveling salesman problem}. \emph{Theoretical Computer Science}, 2025.\par
+[2] J. Monnot, V. Th. Paschos and S. Toulouse. \refweb{https://doi.org/10.1016/S0377-2217(02)00222-9}{Differential approximation results for the traveling salesman problem with distances 1 and 2}.\par
+[3] S. Dudycz, J. Marcinkowski, K. Paluch and B. Rybicki. \refweb{https://arxiv.org/abs/1512.09236}{A $4/5$-Approximation Algorithm for the Maximum Traveling Salesman Problem}.\par
+[4] M. Bosch-Calvo, F. Grandoni, Y. Kobayashi and T. Noguchi. \refweb{https://arxiv.org/abs/2603.09144}{A PTAS for weighted triangle-free $2$-matching}.\par
+[5] S. O. Chan. \refweb{https://eccc.weizmann.ac.il/report/2012/110/}{Approximation Resistance from Pairwise Independent Subgroups}.\par
+[6] P. Liu, J. Spalding-Jamieson and D. W. Zheng. \refweb{https://arxiv.org/html/2611.09421v1}{Improved Approximation and Hardness Bounds for $\beta$-TSP}, Theorem 1.1, 2026 preprint.\par
+[7] M. Christoph et al. \refweb{https://arxiv.org/abs/2507.20500}{New bounds for linear arboricity and related problems}, Sections 2--3.\par
+[8] P. Berman and M. Karpinski. \refweb{https://eccc.weizmann.ac.il/report/2005/069/revision/1/download/}{8/7-Approximation Algorithm for (1,2)-TSP}, Theorem 2.\par}
+\end{document}

@@ -1,0 +1,3 @@
+# expansion 297/184
+p 0 0 1/2000 3/10 1 1
+fallback 0

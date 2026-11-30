@@ -1,0 +1,47 @@
+# A binary ceiling of 4247302199/4265164800
+
+If $P\ne NP$, no deterministic polynomial-time algorithm guarantees a fixed differential ratio strictly greater than **$4247302199/4265164800$ (99.58119787071%)** for symmetric Max-TSP with two distinct rational weights. The preceding binary ceiling was 99.58155062596%, a difference of $668693/189562880000$ in the ratio, or 0.00035275524 percentage points. The result transfers to the evenly spaced metric palette $\{2,3,4\}$ by the established binary embedding. [Previous binary bound](../130686684449-131235840000-two-values/README.md) · [Metric embedding](../485-486-three-price-embedding/hardness.md)
+
+## Terminal expansion at fixed checker density
+
+Each of the two circles has $q$ checker positions. Mark their gaps periodically at spacings **44544544544545** and insert one contact into each marked gap. The period has 14 marked gaps and length 61. Identify the checker positions across the two circles by a uniformly random bijection. There are $28q/61$ contacts and $61/28$ distinct checkers per contact. For every sufficiently large $q$ divisible by 61, some bijection ensures $J\ge\lambda c$ for every cut, where $J$ counts crossing wires, $c$ is the smaller contact color class, and
+
+$$\lambda=651/650.$$
+
+The old proof already counted incompatible assignments on the **one**-colored checkers of the two circles. The present proof also counts incompatibilities on the zero-colored checkers. It uses the same ordered gap period and the same 517 rectangle bounds and tilts for the one-checker argument. [Original binary circle construction and certificate](../14520871599-14581760000-two-values/circles.md) · [Rectangle data](../14520871599-14581760000-two-values/expansion_certificate.txt)
+
+Choose a cut maximizing $\lambda c-J$ and, among ties, minimizing its number $s$ of one-checkers. Complement symmetry gives $s\le q/2$. A raw crossing is a gap with opposite checker colors. An ordinary crossing is a raw crossing with no intervening contact. A contact between equal-color checkers has the same color, since correcting it saves two crossings at a change of at most one in $c$. Thus $J$ is also the number of raw crossings. A one-checker has at most one incident ordinary crossing across both circles, since flipping it alone when it has at least two physical crossing wires preserves or increases the objective and decreases $s$.
+
+A checker of **either** color cannot be incident with at least two ordinary crossings and at least three raw crossings across the circles. Three physical boundary wires permit a strict improvement by flipping only the checker. Otherwise, a further raw crossing lies at a marked gap with the contact on the checker's side. Flip both that checker and the contact. The pair has four external wires with multiplicities. At least three cross before the flip, including the far wire of the contact. This saves at least two wires while changing $c$ by at most one, and $\lambda<2$. In the 4/5 period, consecutive gaps cannot both be marked. Hence a zero with two raw crossings in one circle necessarily has at least one ordinary crossing there, and cannot match a zero with even one ordinary crossing in the other circle. A zero with two ordinary crossings cannot match a zero with any raw crossing in the other circle. This argument uses only the local arrangement and applies at each marked gap and its two neighbors in the whole mixed period. [Local flip and sampling arguments](../90612209-91004928-three-values/README.md) · [Kernel-checked flip costs](../90612209-91004928-three-values/joint_flips.lean)
+
+Fix the two checker words, each with $s$ ones. Conditional on matching their colors, the bijections on their ones and zeros are independent and uniform. Put $N=q-s$. In the first word let $A$ count ordinary crossings, $B$ the zeros at two ordinary crossings, and $Z$ the zeros at one or more ordinary crossings. Each crossing has one zero endpoint, so $Z+B=A$ and $2B\le A$. In the second word let $D$ and $E$ count zeros at two and exactly one **raw** crossings respectively. Exposing the $D$ positions first gives the bound $(1-Z/N)^D$. On success all $B$ forbidden double positions remain available to be avoided by the $E$ positions. Their conditional probability of doing so is at most $(1-B/N)^E$. These factors multiply the original one-color bound. Designating a first and a second circle counts every ordered pair of words in the construction. [Four-range counting argument](../679671907-682622976-three-values/README.md#terminal-expansion)
+
+For each old rectangle $s/q\in[a,b]$ and $A/s\in[l,h]$, take $f=la/(1-a)\le A/N$. Split $B/A$ over the four ranges below, assigning $A=0$ to the first. In range $[L,U]$ the factors on second-circle raw doubles and singles become $1-(1-U)f$ and $1-Lf$. On the first circle insert the factor $\theta^{B-UA}\ge1$. It is implemented by multiplying the original weight of a one with one ordinary crossing by $\theta^{-U}$, and the weight of a zero with two ordinary crossings by $\theta$. The one positions being multiplied are exactly $A$ because no one has two ordinary crossings.
+
+| $[L,U]$ | $\theta$ | Certified upper bound on $F$ |
+|---|---:|---:|
+| $[0,1/100]$ | $9/20$ | $-260312970814/10^{15}$ |
+| $[1/100,1/50]$ | $4/5$ | $-14136601818/10^{15}$ |
+| $[1/50,1/20]$ | $1$ | $-16688777728/10^{15}$ |
+| $[1/20,1/2]$ | $1$ | $-95311885451/10^{15}$ |
+
+For a gap of length $d$, the matrix product uses $d-2$ ordinary-to-ordinary windows followed by ordinary-to-marked and marked-to-ordinary windows. Take all 14 factors in their declared order. For each circle we bound the spectral radius of that full product $P$ by an exact componentwise test $Pv\le Rv$ on a positive vector. Its trace after $q/61$ repetitions is at most $4R^{q/61}$. The constant in the per-checker exponent is $(\log R_1+\log R_2+14\lambda\log\ell)/61$ for the old transition tilt $\ell$. The remaining terms are precisely the original hypergeometric one-set bound and the entropy/tilt extraction for the interval of $A/s$. With the displayed discounts fixed on a rectangle, the exponent $F(x)$ is convex in $x=s/q$. The verifier checks all 4,136 endpoints with rational bounds on powers and logarithms, and checks coverage of $[10^{-3},1/2]\times[0,1]$. For smaller positive $s/q$ it checks the original cyclic one-run estimate at the new $\lambda$ with minimum gap four. The case $s=0$ has no violating cut. Summing these bounds shows that a random checker identification has a violating cut with probability tending to zero. With bounded source occurrence at fixed accuracy and common repetition, deterministic template selection proceeds by finite enumeration. [Small runs, exponent and uniform construction](../14520871599-14581760000-two-values/circles.md#small-checker-sets)
+
+## The physical NO bound
+
+Use the previous 126-contact block with 42 hubs on each side and the same high-girth lifts and eight-city binary selectors. Its uniform mean pin count is $27457/1024$ per block and its uniform mean odd-hub count is 42. For every binary tour of weight $W$ across $b$ blocks and $t$ sheets, $U+J\le2(Htb-W)$, where $U$ counts odd hubs before rounding, $J$ counts inconsistent rails and the honest width per block and sheet is $H=8\cdot126(1+61/28)=3204$. Rounding the contacts to a global assignment changes $c\le J/\lambda$ contact bits. For the pin and odd-hub counts $P,O$ of that same assignment, $tP\le U+c$ and $tO\le U+2c$. Weight these inequalities by $649/650$ and $1/650$. Their right side is at most $U+J$. The resulting uniform statistic has mean
+
+$$S=(649/650)(27457/1024)+42/650=17862601/665600.$$
+
+In NO the distribution of words differs from uniform by total variation at most $\eta$ for every assignment. The statistic lies in $[0,84]$, so every tour earns at most $(H-S/2+42\eta)tb$. In YES a tour earns at least $(H-\xi)tb$ for any fixed $\xi>0$ by the previous girth and repetition construction. All prices are nonnegative. For each fixed $\alpha>1-S/(2H)$ choose the two errors small enough that $\alpha(H-\xi)>H-S/2+42\eta$. A differential $\alpha$-algorithm would then distinguish the NP-hard cases. This gives precisely the strict exclusion stated above. [Physical decoding, source and YES tour](../130686684449-131235840000-two-values/README.md#transfer-to-binary-tours) · [Finite-error NO theorem and arithmetic](discounted_binary.lean)
+
+## Reproduction
+
+Run the following from the repository root. Python 3.10+ suffices for the circle test. The full verifier also requires Lean 4.14, selectable via the LEAN environment variable.
+
+~~~sh
+python3 -B upper-bound/4247302199-4265164800-two-values/verify_record.py --circles-only
+python3 -B upper-bound/4247302199-4265164800-two-values/verify_record.py
+~~~
+
+The circle test reads the preceding rectangle data, reconstructs the four-state windows with the new discounts and clears their denominators. Scaled integer power iterations propose positive vectors, and the rational inequality for each vector certifies the bound regardless of convergence. The full run also rebuilds the physical graph and pin totals and checks the Lean threshold and finite NO arithmetic for nonstandard axioms. The probability bound, existence of consistent templates, signed-source hardness and construction of the YES tour have written proofs. [Circle verifier](verify_circles.py) · [Full verifier](verify_record.py) · [Kernel-checked pin witnesses](../130686684449-131235840000-two-values/WordWitness.lean)
