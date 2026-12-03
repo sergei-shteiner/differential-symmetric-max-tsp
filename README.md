@@ -4,6 +4,12 @@ How far from the shortest tour toward the longest can a polynomial-time algorith
 
 [Read the four-page research note (PDF)](overview.pdf) · [Algorithmic records](lower-bound/README.md) · [Hardness records](upper-bound/README.md)
 
+## A 75.1% guarantee verified end to end in Lean
+
+For arbitrary symmetric rational weights, one deterministic algorithm returns a Hamiltonian tour of weight at least $m+0.751(M-m)$, where $m$ and $M$ are the minimum and maximum tour weights. Lean proves both this inequality and a polynomial bound on the same computation in the stated bit, word, and list cost model. This exceeds the published $3/4$ differential guarantee of Amano and Makino by **0.1 percentage points**. The proof includes its own factor solver and works for any number of distinct weights. [Amano and Makino (2025)](https://doi.org/10.1016/j.tcs.2025.115435) · [Lean theorem](lower-bound/4-5-minus-epsilon-all-values/Differential751Verified.lean)
+
+The implementation enumerates tours below a fixed cutoff of approximately $2.35\times10^{53}$ cities, so that branch is practical only for very small inputs. The research note explains the algorithm, its cost model, and how to reproduce the kernel audit and executable tests. [Research note and verification command](lower-bound/4-5-minus-epsilon-all-values/OrdinaryFallbackLocal.md)
+
 ## Problem and current results
 
 The input is a complete undirected graph on at least three cities with a rational weight on every edge. Every feasible solution is a Hamiltonian cycle, visiting each city once and returning to its start. Write $m$ and $M$ for the least and greatest weights of these cycles. A deterministic algorithm achieves differential ratio $\rho$ if its output $T$ satisfies, on **every** input,
