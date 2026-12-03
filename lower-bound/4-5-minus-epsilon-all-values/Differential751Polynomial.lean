@@ -105,13 +105,13 @@ elab "checked_poly" : tactic => liftMetaTactic1 fun goal => goal.withContext do
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 6000000 in
-theorem shell_budget {P : Nat → Nat → Nat} (backend : Bounded P) :
-    Bounded (Differential751Program.budget P) := by
+theorem fixed_budget (precision : Nat) {P : Nat → Nat → Nat} (backend : Bounded P) :
+    Bounded (Differential751Program.budgetAt precision P) := by
   let W := fun n U => CenterResidualGrids.wordBound n U+2
   have pw : Bounded W := by dsimp only [W,CenterResidualGrids.wordBound]; bound_poly
   have core : Bounded (fun n U => P n (CenterResidualGrids.wordBound n U+2)) := compose backend firstVar pw
-  change Bounded (fun n U => Differential751Program.budget P n U)
-  dsimp only [Differential751Program.budget,OrdinaryRationalExactWork.exactBudget,OrdinaryRationalExactWork.prepareBudget,
+  change Bounded (fun n U => Differential751Program.budgetAt precision P n U)
+  dsimp only [Differential751Program.budgetAt,OrdinaryRationalExactWork.exactBudget,OrdinaryRationalExactWork.prepareBudget,
     OrdinaryTourBitWork.walkCharge,CenterResidualGrids.budget,CenterResidualGrids.sourceBudget,
     CenterRationalProgram.budget,CenterRationalChart.budget,CenterRationalChart.chartBound,CenterRationalChart.rowBound,
     CenterBitFull.budget,CenterBitSeed.budget,CenterBitSeed.rowBudget,CenterBitSeed.cellBudget,CenterBitSeed.codeBudget,
@@ -123,6 +123,10 @@ theorem shell_budget {P : Nat → Nat → Nat} (backend : Bounded P) :
     OrdinaryRepairBitWork.passBudget,OrdinaryRepairBitWork.stepBudget,OrdinaryRepairBitWork.openingBudget,
     OrdinaryRepairBitWork.pickBudget,OrdinaryRepairBitWork.signBudget,CenterResidualGrids.wordBound]
   checked_poly
+
+theorem shell_budget {P : Nat → Nat → Nat} (backend : Bounded P) :
+    Bounded (Differential751Program.budget P) :=
+  fixed_budget Differential751Program.parameter backend
 
 open OrdinaryRationalExactWork (Input Represents payload)
 open RationalInput (Instance score shortest longest)

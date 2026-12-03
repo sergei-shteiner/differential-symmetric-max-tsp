@@ -1,14 +1,31 @@
 # Differential approximation bounds for symmetric Max-TSP
 
-How far from the shortest tour toward the longest can a polynomial-time algorithm guarantee to travel? This repository gives written proofs of **every fixed differential guarantee below 80% for arbitrary rational edge weights**, and **$5/6$ (about 83.33%) for two weights**, including the endpoint. In the other direction, a reduction using only weights 0, 96 and 155 gives a conditional hardness ceiling of **$7648544581/7682605056$**, approximately **99.55665%**, assuming $P\ne NP$.
+How far from the shortest tour toward the longest can a polynomial-time algorithm guarantee to travel? For arbitrary rational weights, a self-contained Lean proof gives **75.1%**. Verified reductions also give every fixed differential target below **$7/9$** or **$4/5$** when supplied with the corresponding ordinary polynomial-time algorithm. For two distinct weights, a separate written proof gives **$5/6$ (about 83.33%)**, including the endpoint. In the other direction, a reduction using only weights 0, 96 and 155 gives a conditional hardness ceiling of **$7648544581/7682605056$**, approximately **99.55665%**, assuming $P\ne NP$.
 
-[Read the four-page research note (PDF)](overview.pdf) · [Algorithmic records](lower-bound/README.md) · [Hardness records](upper-bound/README.md)
+[Original four-page research note (PDF)](overview.pdf) · [Algorithmic records](lower-bound/README.md) · [Hardness records](upper-bound/README.md)
 
 ## A 75.1% guarantee verified end to end in Lean
 
 For arbitrary symmetric rational weights, one deterministic algorithm returns a Hamiltonian tour of weight at least $m+0.751(M-m)$, where $m$ and $M$ are the minimum and maximum tour weights. Lean proves both this inequality and a polynomial bound on the same computation in the stated bit, word, and list cost model. This exceeds the published $3/4$ differential guarantee of Amano and Makino by **0.1 percentage points**. The proof includes its own factor solver and works for any number of distinct weights. [Amano and Makino (2025)](https://doi.org/10.1016/j.tcs.2025.115435) · [Lean theorem](lower-bound/4-5-minus-epsilon-all-values/Differential751Verified.lean)
 
 The implementation enumerates tours below a fixed cutoff of approximately $2.35\times10^{53}$ cities, so that branch is practical only for very small inputs. The research note explains the algorithm, its cost model, and how to reproduce the kernel audit and executable tests. [Research note and verification command](lower-bound/4-5-minus-epsilon-all-values/OrdinaryFallbackLocal.md)
+
+## Lean reductions from ordinary 7/9 and 4/5
+
+For an ordinary ratio $\alpha$, the supplied algorithm must return a tour of weight at least $\alpha H$ on each nonnegative symmetric integer matrix, where $H$ is its maximum tour weight. For every fixed rational $\varepsilon>0$, the reduction returns a tour of weight at least $m+(\alpha-\varepsilon)(M-m)$ on **arbitrary symmetric rational weights**, including negative weights and ties. Here $m$ and $M$ are the shortest and longest tour weights on the original instance.
+
+| Ordinary source | Differential guarantee | Example |
+| --- | --- | --- |
+| Paluch, Mucha and Mądry (2009), $7/9$ | $7/9-\varepsilon$ | 77% with $\varepsilon=7/900$ |
+| Dudycz, Marcinkowski, Paluch and Rybicki (2017), $4/5$ | $4/5-\varepsilon$ | 79.9% with $\varepsilon=1/1000$ |
+
+Below a cutoff fixed by the target, the program solves the instance exactly. Above it, the program subtracts vertex prices, which shifts every tour by the same amount, and clips the remaining negative edge weights to zero. It calls the ordinary algorithm on this matrix and repairs the returned tour. The proof bounds the loss in the original weights. [Construction and proof](lower-bound/4-5-minus-epsilon-all-values/README.md)
+
+Both Lean theorems prove feasibility, differential score and a polynomial cost bound for the **same run**. Each takes the ordinary algorithm's quality and polynomial cost as hypotheses. Its reported operation count must account for its implementation in the stated cost model. A separate theorem bounds total cost by the charge of at most one ordinary call plus a polynomial independent of the supplied solver. The polynomial may depend on the fixed tolerance. The theorem `real_tolerance` also covers every fixed positive real tolerance by choosing a smaller rational one before the input is given. [Lean statements](lower-bound/4-5-minus-epsilon-all-values/DifferentialEndpointReductions.lean) · [Polynomial overhead](lower-bound/4-5-minus-epsilon-all-values/DifferentialOracleOverhead.lean)
+
+The 77% route uses the 2009 ordinary theorem independently of the 2017 exchange argument. The separate 75.1% theorem supplies and verifies its own ordinary solver. [Ordinary 7/9 paper](https://doi.org/10.1007/978-3-642-03685-9_23) · [Ordinary 4/5 paper](https://doi.org/10.1007/978-3-319-59250-3_15)
+
+**Two choices in the ordinary four-fifths proof.** Lemma 5 of the IPCO chapter states the exchange result. Section 9 of the full version gives its proof as Lemma 6. With tied optimal input choices, one prescribed exchange on eight cities leaves a graph whose edges cannot be partitioned into three forests of paths. On twelve cities, a prescribed merger leaves three representatives for four triangles that need distinct representatives. Lean checks both witnesses. A modified assignment rule handles the representative step, and an alternative exchange works on the eight-city example. A general construction proving the ordinary $4/5$ guarantee from scratch remains open in this repository. [Audit with the graphs and Lean proofs](lower-bound/4-5-minus-epsilon-all-values/FourFifthsExchangeAudit.md) · [Full version, §9](https://arxiv.org/html/1512.09236v2#S9)
 
 ## Problem and current results
 
@@ -21,10 +38,10 @@ If the shortest tour weighs 100 and the longest 200, a 79.9% guarantee promises 
 | Input class | Deterministic polynomial-time guarantee | Conditional hardness ceiling |
 | --- | --- | --- |
 | Exactly two distinct weights | **$5/6$**, including the endpoint | **$52274218043/52494336000$** ≈ 99.58068% |
-| Exactly three distinct weights | **Every fixed $\rho<4/5$** | **$7648544581/7682605056$** ≈ 99.55665% |
-| Arbitrary rational weights | **Every fixed $\rho<4/5$** | **$7648544581/7682605056$** ≈ 99.55665% |
+| Exactly three distinct weights | **75.1%** independently in Lean, **every fixed $\rho<4/5$** with the ordinary solver | **$7648544581/7682605056$** ≈ 99.55665% |
+| Arbitrary rational weights | **75.1%** independently in Lean, **every fixed $\rho<4/5$** with the ordinary solver | **$7648544581/7682605056$** ≈ 99.55665% |
 
-The constructive statements include 79%, 79.9% and 79.99% on unrestricted inputs. Each target has its own fixed parameters. The exact fractions in the last column exclude every **strictly larger** ratio under $P\ne NP$. The three-weight reduction uses a fixed palette, so it also establishes the unrestricted ceiling. Adding 155 to each edge makes that palette metric. The binary ceiling also extends to the equally spaced metric palette $2,3,4$. [Binary algorithm](lower-bound/5-6-two-values/README.md) · [General algorithm](lower-bound/4-5-minus-epsilon-all-values/README.md) · [Binary hardness](upper-bound/52274218043-52494336000-two-values/README.md) · [Three-weight hardness](upper-bound/7648544581-7682605056-three-values/README.md) · [Palette embedding](upper-bound/485-486-three-price-embedding/hardness.md)
+Given an ordinary $4/5$ solver, the constructive statements include 79%, 79.9% and 79.99% on unrestricted inputs. Each target has its own fixed parameters. The exact fractions in the last column exclude every **strictly larger** ratio under $P\ne NP$. The three-weight reduction uses a fixed palette, so it also establishes the unrestricted ceiling. Adding 155 to each edge makes that palette metric. The binary ceiling also extends to the equally spaced metric palette $2,3,4$. [Binary algorithm](lower-bound/5-6-two-values/README.md) · [General algorithm](lower-bound/4-5-minus-epsilon-all-values/README.md) · [Binary hardness](upper-bound/52274218043-52494336000-two-values/README.md) · [Three-weight hardness](upper-bound/7648544581-7682605056-three-values/README.md) · [Palette embedding](upper-bound/485-486-three-price-embedding/hardness.md)
 
 ## Results against the literature
 
@@ -33,7 +50,8 @@ The constructive statements include 79%, 79.9% and 79.99% on unrestricted inputs
 | [Monnot, Paschos and Toulouse (2003)](https://doi.org/10.1016/S0377-2217(02)00222-9) | Differential $3/4$ for binary weights. A positive affine transformation covers any pair of rational values. |
 | [Amano and Makino (2025)](https://doi.org/10.1016/j.tcs.2025.115435) | Differential $3/4$ for general symmetric weights. This is the strongest published general differential guarantee we found in the literature reviewed through 30 November 2026. |
 | [Berman and Karpinski, Theorem 2](https://eccc.weizmann.ac.il/report/2005/069/revision/1/download/) | Ordinary $6/7$ on zero–one Max-TSP. The binary $5/6$ and three-price clique results use this algorithm. |
-| [Dudycz, Marcinkowski, Paluch and Rybicki](https://arxiv.org/abs/1512.09236) | Ordinary $4/5$ for nonnegative symmetric Max-TSP, meaning $w(T)\ge (4/5)M$. This algorithm is an input to the transfer theorem here. |
+| [Paluch, Mucha and Mądry (2009)](https://doi.org/10.1007/978-3-642-03685-9_23) | Ordinary $7/9$ on nonnegative symmetric weights, used for the differential $7/9-\varepsilon$ reduction. |
+| [Dudycz, Marcinkowski, Paluch and Rybicki (2017)](https://doi.org/10.1007/978-3-319-59250-3_15) | State the ordinary $4/5$ guarantee used in the stronger reduction. The [exchange audit](lower-bound/4-5-minus-epsilon-all-values/FourFifthsExchangeAudit.md) identifies two intermediate choices requiring an additional argument. |
 | [Monnot (2002), Proposition 3.4](https://doi.org/10.1016/S0020-0190(01)00287-3) | Differential hardness ceilings of $649/650$ on six consecutive values and $741/742$ for binary weights. |
 | [Liu, Spalding-Jamieson and Zheng (2026 preprint), Theorem 1.1](https://arxiv.org/html/2611.09421v1) | Ordinary $(1,2)$-Min-TSP hardness $2639/2634$. Reversing the binary objective gives the comparable **derived** differential ceiling $2629/2634$ ≈ 99.81017%. |
 
@@ -57,7 +75,15 @@ Can a polynomial algorithm attain **exactly 80%** on arbitrary weights? Can a th
 
 ## Reproducing the results
 
-Use **Python 3.10+ and Lean 4.14.0**. The root `lean-toolchain` pins Lean for `elan`. From a checkout, put the matching `lean` on `PATH` and run the following commands. The commands below use only Python's standard library and Lean core/Std. The upper-bound runners can take several minutes while verifying rational interval certificates and compiling Lean.
+The joint kernel audit on 3 December 2026 rebuilt **298 local Lean modules** and checked the transitive axiom dependencies of **6,380 theorem declarations**. Those modules contain 56,354 source lines including comments and blank lines, excluding Mathlib and the executable test files. The audit found only `propext`, `Classical.choice` and `Quot.sound`. The two reductions share most of their code with the 75.1% proof.
+
+To rebuild the self-contained 75.1% theorem, both conditional reductions, and the exchange witnesses with Lean 4.14.0, use a built Mathlib checkout at revision `4bbdccd9c5f862bf90ff12f0a9e2c8be032b9a84`. The verifier starts with an empty directory for local compiled modules, checks their theorem axioms, and runs the executable examples.
+
+```sh
+python3 -B lower-bound/4-5-minus-epsilon-all-values/verify_751.py --target all --mathlib /path/to/mathlib4
+```
+
+For the historical checks below, use **Python 3.10+ and Lean 4.14.0**. The root `lean-toolchain` pins Lean for `elan`. From a checkout, put the matching `lean` on `PATH` and run the following commands. The commands below use only Python's standard library and Lean core/Std. The upper-bound runners can take several minutes while verifying rational interval certificates and compiling Lean.
 
 ```sh
 python3 -B lower-bound/4-5-minus-epsilon-all-values/verify_record.py
@@ -84,7 +110,7 @@ python3 -B upper-bound/2449-2454-wheel/check.py /path/to/mathlib4 --target algor
 
 | Check | What it establishes |
 | --- | --- |
-| General lower bound | Lean checks the capped dual, finite layer moments, endpoint inequalities and final error budget. Python checks 100 exact LP certificates, 80,628 tour shifts and the path joins and repairs. The full tour construction, oracle use and polynomial runtime also rely on written arguments. |
+| General lower bound | Lean checks the capped dual, finite layer moments, endpoint inequalities and final error budget. Python checks 100 exact LP certificates, 80,628 tour shifts and the path joins and repairs. The subsequent [costed reductions](lower-bound/4-5-minus-epsilon-all-values/DifferentialEndpointReductions.lean) verify tour construction, the ordinary call and polynomial overhead. The ordinary solver's approximation and cost are explicit premises. |
 | Inverse-square-root rate | The checkers exercise 7,876 minimum forests and both tour repairs. Lean verifies weighted counting, endpoint charges and the finite guarantee. The extension of the rotation argument to fractional edge weights and the subexponential algorithm use written proofs. |
 | Earlier exact binary $4/5$ | The Lean modules verify the graph-closure and exchange arguments. Finite tests exercise the reconstruction of tours. The ordinary solver and the full contraction procedure are used through their mathematical specifications. |
 | New binary and three-price lower bounds | Each record gives its finite tests, Lean statements, and external dependencies. The binary $5/6$ proof also gives $9/10$ when its computed clique contains at least half the cities. The binary $5/6$ and the three-price clique $6/7$ proofs use published ordinary approximation algorithms. The price-spacing theorem uses the new binary differential guarantee. |

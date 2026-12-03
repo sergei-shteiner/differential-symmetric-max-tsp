@@ -8,6 +8,8 @@ Let \(L(T)\) be the sum of the edge weights of a Hamiltonian cycle in a complete
 
 This includes guarantees of 76%, 77% and 77.7% for instances with exactly three weight values and for general instances. The proof gives every fixed ratio strictly below \(7/9\). For two values the [earlier dedicated algorithm](../4-5-two-values/algorithm_binary.md) gives 80%.
 
+A second proof obtains this same differential guarantee directly from the ordinary $7/9$ algorithm of Paluch, Mucha and Mądry. Lean verifies the reduction, including tour quality and polynomial cost on arbitrary signed rational input, assuming the ordinary implementation supplies its stated quality and cost. This route is independent of the ordinary $4/5$ exchange proof used in step 2 below. [Costed Lean reduction](../4-5-minus-epsilon-all-values/DifferentialEndpointReductions.lean) · [Ordinary 7/9 paper](https://doi.org/10.1007/978-3-642-03685-9_23)
+
 ## Construction and finite error
 
 1. Solve a minimum directed assignment with forbidden diagonal and symmetrize its optimal dual potentials. Subtract the two endpoint potentials from each edge. This preserves tour differences, makes the residual weights nonnegative, and leaves a zero-cost derangement. In residual weights write \(m,M\) for the extreme tour values and \(\mu\) for the mean. The [zero-cost forest argument](min_derangement_audit.md) proves \(m\le (n-1)\mu/[2(n-2)]\). In particular for \(n\ge 4\), \(\mu\ge 2m-2M/(n-1)\), since \(m\le M\).

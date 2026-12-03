@@ -38,10 +38,10 @@ private theorem below_spec (n k : Nat) :
     | zero => simp [below]
     | succ k => simp only [below,ih k, Nat.succ_lt_succ_iff,true_and]; have := (ih k).2; omega
 
-/-- Cutoff and capacity are fixed constants of this single target. All
+/-- Cutoff and capacity are fixed constants of the fixed target. All
 run-dependent operations, including the comparison to the cutoff and the
 permutation fallback in the large branch, are charged. -/
-def program (backend : Backend) {n : Nat} (data : Input n) : List Nat × Nat :=
+def runAt (parameter : Nat) (backend : Backend) {n : Nat} (data : Input n) : List Nat × Nat :=
   let check := below n (cutoff parameter)
   if check.1 then
     let tour := OrdinaryRationalExactWork.exact data
@@ -52,10 +52,16 @@ def program (backend : Backend) {n : Nat} (data : Input n) : List Nat × Nat :=
     let r := OrdinaryRepairBitWork.guarded grid.1.signed o.1
     (r.1.val,check.2+grid.2+o.2+r.2+4)
 
-def budget (P : Nat → Nat → Nat) (n U : Nat) :=
+def budgetAt (parameter : Nat) (P : Nat → Nat → Nat) (n U : Nat) :=
   let B := wordBound n U+2
   (3*n+2) + OrdinaryRationalExactWork.exactBudget (cutoff parameter) U +
     CenterResidualGrids.budget n (capacity parameter) U + P n B + OrdinaryRepairBitWork.guardBudget n B+4
+
+/-- The precision used by the independent 75.1% construction. -/
+def program (backend : Backend) {n : Nat} (data : Input n) : List Nat × Nat :=
+  runAt parameter backend data
+
+def budget (P : Nat → Nat → Nat) (n U : Nat) := budgetAt parameter P n U
 
 theorem program_spec (backend : Backend) (P : Nat → Nat → Nat) (correct : Correct backend P)
     {n : Nat} (data : Input n) (w : Instance n) (valid : Represents data w) (sym : ∀ i j,w i j=w j i) :
@@ -64,8 +70,8 @@ theorem program_spec (backend : Backend) (P : Nat → Nat → Nat) (correct : Co
   obtain ⟨de,dc⟩ := below_spec n (cutoff parameter)
   by_cases small : n<cutoff parameter
   · have ⟨eq,c⟩ := OrdinaryRationalExactWork.exact_result data w valid parameter ordinary small
-    simp only [program,de,decide_eq_true small,if_true]
-    exact ⟨eq,by dsimp only [budget]; omega⟩
+    simp only [program,runAt,de,decide_eq_true small,if_true]
+    exact ⟨eq,by dsimp only [budget,budgetAt]; omega⟩
   have large := Nat.le_of_not_gt small
   have degree : capacity parameter<n := lt_of_lt_of_le (by norm_num [parameter,cutoff,capacity,TourAlgorithm.layers]) large
   let z := integerEdge w (denominator w)
@@ -99,7 +105,7 @@ theorem program_spec (backend : Backend) (P : Nat → Nat → Nat) (correct : Co
       (DifferentialMaxTSP.solveRational parameter ordinary w).val := by
     rw [re,oe]
     exact congrArg Subtype.val production
-  simp only [program,de,decide_eq_false small,Bool.false_eq_true,if_false]
+  simp only [program,runAt,de,decide_eq_false small,Bool.false_eq_true,if_false]
   refine ⟨out,?_⟩
   change (below n (cutoff parameter)).2+g.2+(backend n g.1.clipped).2+(OrdinaryRepairBitWork.guarded g.1.signed tour).2+4≤_
   change g.2≤CenterResidualGrids.budget n (capacity parameter) (payload data) at gc

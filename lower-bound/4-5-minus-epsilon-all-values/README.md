@@ -1,10 +1,22 @@
 # Every fixed differential ratio below 4/5 for symmetric Max-TSP
 
-**Theorem.** For every fixed rational $0<\rho<4/5$, there is a deterministic polynomial-time algorithm that, on any complete undirected graph with rational edge weights, returns a Hamiltonian cycle $T$ satisfying
+**Transfer theorem.** Given a deterministic polynomial-time ordinary $4/5$ algorithm for nonnegative symmetric Max-TSP, for every fixed rational $0<\rho<4/5$ there is a deterministic polynomial-time algorithm that, on any complete undirected graph with signed rational edge weights, returns a Hamiltonian cycle $T$ satisfying
 
 $$w(T)\ge \rho\max_C w(C)+(1-\rho)\min_C w(C).$$
 
-In particular the theorem guarantees 79%, 79.9% and 79.99% for arbitrarily many distinct weights, including exactly three. It leaves attainment of the endpoint $4/5$ open. The construction transfers *any* deterministic ordinary nonnegative Max-TSP guarantee $\alpha$ to every fixed differential $\rho<\alpha$. Conversely, on nonnegative weights an $\alpha$-differential guarantee implies the ordinary $\alpha$ guarantee. Thus the suprema of deterministic polynomial-time guarantees for the two formulations agree. The external ordinary $4/5$ algorithm is due to Dudycz, Marcinkowski, Paluch and Rybicki. The published differential benchmark located for general weights is the $3/4$ of Amano and Makino. [Ordinary theorem](https://arxiv.org/abs/1512.09236) · [Differential theorem](https://doi.org/10.1016/j.tcs.2025.115435)
+The targets include 79%, 79.9% and 79.99% for arbitrarily many distinct weights, including exactly three. The strict inequality leaves attainment of the differential $4/5$ endpoint open on unrestricted inputs. More generally, an ordinary guarantee $\alpha$ transfers to every fixed differential $\rho<\alpha$. Conversely, on nonnegative weights an $\alpha$-differential guarantee implies the ordinary $\alpha$ guarantee. Thus the suprema of deterministic polynomial-time guarantees for the two formulations agree. Dudycz, Marcinkowski, Paluch and Rybicki state the ordinary $4/5$ theorem. Two allowed choices in their exchange construction fail on explicit examples with tied optima. These examples concern the proof of the ordinary premise. Amano and Makino give a published differential baseline of $3/4$ for unrestricted weights. [Ordinary theorem](https://doi.org/10.1007/978-3-319-59250-3_15) · [Exchange witnesses and repairs](FourFifthsExchangeAudit.md) · [Differential baseline](https://doi.org/10.1016/j.tcs.2025.115435)
+
+## What is verified in Lean
+
+| Differential guarantee on every signed symmetric rational instance | Ordinary algorithm supplied to the formal proof |
+| --- | --- |
+| $751/1000$, including this endpoint | The repository supplies the algorithm and proves its quality and cost. [End-to-end theorem](Differential751Verified.lean) |
+| Every fixed rational $0<\rho<7/9$ | Supply an ordinary $7/9$ program with its quality and polynomial cost bounds. [Reduction](DifferentialEndpointReductions.lean) |
+| Every fixed rational $0<\rho<4/5$ | Supply an ordinary $4/5$ program with its quality and polynomial cost bounds. [Reduction](DifferentialEndpointReductions.lean) |
+
+For either reduction, the ordinary program receives a finite symmetric matrix of nonnegative integers. The proved conclusion concerns a single run on the original encoded rational input. It returns a permutation of the cities whose cyclic score meets the chosen differential target, with cost polynomial in the input's encoded length for that fixed target. The two reductions share the argument below and allow negative weights, ties and any number of distinct weights in the original instance. [The two specializations](DifferentialEndpointReductions.lean)
+
+For a fixed real tolerance, `real_tolerance` first chooses a smaller rational tolerance and proves the real-valued score bound for the same algorithm. The program makes zero ordinary calls in the exact branch and one call on the clipped matrix in the large branch. For every supplied program, one polynomial in the encoded input length bounds the reduction's work outside that call. The constants are independent of the supplied program. The total running-time interpretation requires the ordinary implementation to account faithfully for its own operations. [Polynomial overhead theorem](DifferentialOracleOverhead.lean) · [Ordinary input and cost specification](DifferentialRatioProgram.lean)
 
 ## 1. Centering the weights
 
@@ -71,10 +83,16 @@ This also covers $H=0$, negative $m_s$ and equal tour weights. Adding back $2\su
 
 ## Verification
 
-Run `python3 -B lower-bound/4-5-minus-epsilon-all-values/verify_record.py` from the repository root with the pinned Lean 4.14.0. The Python checks use only the standard library.
+From the repository root with Lean 4.14.0 and a built mathlib checkout at revision `4bbdccd9c5f862bf90ff12f0a9e2c8be032b9a84`, rebuild the reductions and check their axioms with
+
+```sh
+python3 -B lower-bound/4-5-minus-epsilon-all-values/verify_751.py --target reductions --mathlib /path/to/mathlib4
+```
+
+For the original manuscript's component checks, run `python3 -B lower-bound/4-5-minus-epsilon-all-values/verify_record.py` from the repository root with the pinned Lean 4.14.0. The Python checks use only the standard library.
 
 * [Capped LP certificates](centering.lean) prove the two edge-sign implications from feasible scaled primal and dual data and zero duality gap, and the degree bound on forbidden edges. [Independent exact flow checks](check_centering.py) construct 100 primal–dual certificates on rational examples including negative, additive and constant prices. They also verify 80,628 tour shifts. The checker uses the equivalent bipartite flow formulation: minimize cost on a simple bipartite $d$-factor on two copies of the vertex set with diagonal edges excluded. For a directed incidence matrix $Y$, take $x_{ij}=(Y_{ij}+Y_{ji})/d$ and $P=x/2$. Equality of the certificate's two objectives is checked exactly.
 * [Layer moments](layer_variance.lean) prove the conditional mean and second-moment identities for the actual finite sum over all free layer assignments, the resulting variance bound for capped weights, and an upper bound on the positive part of the overload from these same finite moments. [Endpoint and transfer lemmas](transfer.lean) prove the pairwise endpoint estimate from its marginal inputs, clipping arithmetic and the finite error budget. The last theorem connecting ordinary and differential scores takes the signed minimum and repaired-tour inequalities as hypotheses.
 * [Finite layer and tour checks](check_layers.py) enumerate all layer assignments on three small graphs, including a nonuniform stochastic support on seven vertices. The script decomposes the actual fractional matchings into distributions using exact rational arithmetic, verifies the conditional moments, and checks endpoint correlations. It also enumerates 9,308 oriented cyclic joins and carries out 120 constructive forbidden-edge repairs.
 
-The full algorithmic transfer is a written theorem. Polynomial-time LP optimization, the use of bipartite matching integrality, the assembly of the probability calculation into the cheap-tour existence theorem, the complete reduction to the ordinary oracle and the runtime argument are justified in the manuscript. The external ordinary solver is invoked by its published theorem. The tests exercise the new components and do not implement that solver. The previous record also formalizes the graph-theoretic Ore exchange. [Lean exchange proof](../4-5-two-values/algorithm_ore.lean)
+The later Lean development joins the centering, short-tour estimate and constructive repair into a program with a proved cost bound. Its two ratio specializations expose the ordinary solver's guarantee and polynomial cost as hypotheses. The separate $751/1000$ theorem provides its own solver, discharging the algorithmic premises for that target. [Both reduction theorems](DifferentialEndpointReductions.lean) · [Self-contained algorithm](Differential751Verified.lean) · [Earlier Ore exchange proof](../4-5-two-values/algorithm_ore.lean)

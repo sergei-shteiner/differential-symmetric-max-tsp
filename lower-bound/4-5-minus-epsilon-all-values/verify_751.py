@@ -1,4 +1,4 @@
-"""Rebuild and audit the 751/1000 theorem and run its executable examples."""
+"""Rebuild and audit the 751/1000 theorem, the endpoint reductions, or both."""
 
 import argparse
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -12,9 +12,22 @@ from tempfile import TemporaryDirectory
 
 RECORD = Path(__file__).resolve().parent
 REPO = RECORD.parent.parent
-ROOT = "Differential751Verified"
 MATHLIB_REVISION = "4bbdccd9c5f862bf90ff12f0a9e2c8be032b9a84"
-TESTS = ("Differential751Verified", "OrdinaryFactorCompletionBits", "OrdinaryExteriorTravel")
+ROOTS_751 = ("Differential751Verified",)
+TESTS_751 = ("Differential751Verified", "OrdinaryFactorCompletionBits", "OrdinaryExteriorTravel")
+REDUCTION_ROOTS = ("DifferentialOracleOverhead", "DifferentialEndpointReductions", "OrdinarySquareTie", "OrdinarySquareSwitch",
+                   "OrdinaryOddCycleAssignment", "OrdinaryHallMatching")
+REDUCTION_TESTS = ("DifferentialEndpointReductions",)
+TARGETS = {
+    "751": (ROOTS_751, TESTS_751),
+    "reductions": (REDUCTION_ROOTS, REDUCTION_TESTS),
+    "all": (ROOTS_751 + REDUCTION_ROOTS, TESTS_751 + REDUCTION_TESTS),
+}
+ENDPOINT_THEOREMS = {
+    "DifferentialOracleOverhead": ("polynomial_overhead",),
+    "Differential751Verified": ("verified", "every_instance"),
+    "DifferentialEndpointReductions": ("seven_ninths", "four_fifths", "real_tolerance", "every_instance"),
+}
 
 
 def executable(variable, command):
@@ -58,7 +71,7 @@ def audit_local_theorems(lean, temporary, env, modules):
     subprocess.run([lean, "--trust=0", audit], cwd=REPO, env=env, check=True)
 
 
-def local_graph():
+def local_graph(roots=ROOTS_751, tests=TESTS_751):
     directories = (RECORD, RECORD.parent / "support", RECORD.parent / "7-9-minus-epsilon-all-values")
     sources = {}
     for directory in directories:
@@ -79,8 +92,9 @@ def local_graph():
             for dep in graph[name]:
                 visit(dep)
 
-    visit(ROOT)
-    for name in TESTS:
+    for name in roots:
+        visit(name)
+    for name in tests:
         for dep in imports(RECORD / "tests" / f"{name}.lean"):
             visit(dep)
     return graph, sources
@@ -92,10 +106,10 @@ def compile_one(lean, env, temporary, name, path):
     output = result.stdout + result.stderr
     if result.returncode or "declaration uses 'sorry'" in output:
         raise RuntimeError(f"{name}\n{output}")
-    if name == ROOT:
-        for theorem in ("verified", "every_instance"):
-            if f"'{ROOT}.{theorem}' depends on axioms:" not in output:
-                raise RuntimeError(f"missing endpoint axiom report for {theorem}\n{output}")
+    if name in ENDPOINT_THEOREMS:
+        for theorem in ENDPOINT_THEOREMS[name]:
+            if f"'{name}.{theorem}' depends on axioms:" not in output:
+                raise RuntimeError(f"missing endpoint axiom report for {name}.{theorem}\n{output}")
         print(output.strip(), flush=True)
 
 
@@ -120,6 +134,7 @@ def rebuild(lean, env, temporary, graph, sources, jobs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", choices=TARGETS, default="751", help="theorems to verify (default 751)")
     parser.add_argument("--mathlib", required=True, type=Path, help="built checkout of pinned Mathlib")
     parser.add_argument("--jobs", type=int, default=2, help="number of concurrent Lean processes (default 2)")
     args = parser.parse_args()
@@ -131,14 +146,15 @@ def main():
     if f"version {required}," not in version and f"version {required} " not in version:
         raise ValueError(f"expected Lean {required}, found {version}")
     libraries = mathlib_paths(args.mathlib.resolve())
-    graph, sources = local_graph()
+    roots, tests = TARGETS[args.target]
+    graph, sources = local_graph(roots, tests)
     print(f"{version}\nRebuilding {len(graph)} modules with --trust=0", flush=True)
-    with TemporaryDirectory(prefix="verified-max-tsp-751-") as directory:
+    with TemporaryDirectory(prefix=f"verified-max-tsp-{args.target}-") as directory:
         temporary = Path(directory)
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([str(temporary), *libraries]))
         rebuild(lean, env, temporary, graph, sources, args.jobs)
         audit_local_theorems(lean, temporary, env, list(graph))
-        for test in TESTS:
+        for test in tests:
             subprocess.run([lean, "--trust=0", "--run", RECORD / "tests" / f"{test}.lean"],
                            cwd=REPO, env=env, check=True)
 
