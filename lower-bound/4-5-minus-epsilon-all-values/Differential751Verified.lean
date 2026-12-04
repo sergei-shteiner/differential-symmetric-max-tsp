@@ -5,8 +5,8 @@ import OrdinaryTourTariffPolynomial
 
 /-! A concrete deterministic 751/1000 differential tour on binary rational
 input. The bound is uniform in the number of cities and in the signs, sizes
-and ordering of the input entries. The cost is the project's explicit
-bit, word and list cost model. -/
+and ordering of the input entries. The bound here concerns the program's returned charge. See
+OperationalExact751 for an independently counted execution below the cutoff. -/
 namespace Differential751Verified
 open Differential751Polynomial
 open OrdinaryRationalExactWork (Input Represents payload)
@@ -53,12 +53,12 @@ theorem ordinary_bounded : Bounded (OrdinaryLargeParity.budget OrdinaryLargeEven
     guesses) guard) (constant 4)
 
 /-- Executable entry point. The first projection is the itinerary. The second
-is its resource certificate in the specified cost model. -/
+is the charge computed by this program. -/
 def run {n : Nat} (data : Input n) : List Nat × Nat :=
   Differential751Program.program (OrdinaryLargeParity.program OrdinaryLargeEven.program) data
 
 /-- One computation returns a Hamiltonian tour of differential quality at
-least 751/1000 and incurs polynomial cost. The constants are independent
+least 751/1000 and reports a polynomially bounded charge. The constants are independent
 of both the instance and its encoding. The only hypotheses describe a
 valid serialization and symmetry of the original rational weights. -/
 theorem verified : ∃ A k : Nat, ∀ {n : Nat} (data : Input n) (w : Instance n),

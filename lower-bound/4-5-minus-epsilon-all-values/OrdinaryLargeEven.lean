@@ -116,11 +116,15 @@ private opaque fixedLibrary (K : Nat) : {t : List OrdinaryInternalRouteWork.Patt
     t.1=OrdinaryInternalRouteWork.patterns K ∧ t.2=OrdinaryTemplateSetup.cost K} :=
   ⟨OrdinaryTemplateSetup.prepare K,OrdinaryTemplateSetup.prepare_eq K,rfl⟩
 
+-- Keep the factorial template table inside the large branch in native code.
+set_option compiler.extract_closed false in
 def finish (n : Nat) (m : Matrix) (rs : List (List Nat)) (mat ext : List Edge) :=
   let lib := (fixedLibrary 100).val
   let out := assemble lib.1 n m rs mat ext
   (out.1,lib.2+out.2)
 
+-- The budget alone also evaluates the same table. Defer that work until called.
+set_option compiler.extract_closed false in
 def finishBudget (n B : Nat) := OrdinaryTemplateSetup.cost 100+assembleBudget n B
 
 private theorem finish_spec {n B : Nat} (m : Matrix) (fit : Fits m n B) (c : First n 2) (u v : First n 1)

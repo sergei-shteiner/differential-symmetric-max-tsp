@@ -1,4 +1,4 @@
-"""Rebuild and audit the 751/1000 theorem, the endpoint reductions, or both."""
+"""Rebuild and audit the tour guarantee, operational traces and endpoint reductions."""
 
 import argparse
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -18,12 +18,28 @@ TESTS_751 = ("Differential751Verified", "OrdinaryFactorCompletionBits", "Ordinar
 REDUCTION_ROOTS = ("DifferentialOracleOverhead", "DifferentialEndpointReductions", "OrdinarySquareTie", "OrdinarySquareSwitch",
                    "OrdinaryOddCycleAssignment", "OrdinaryHallMatching")
 REDUCTION_TESTS = ("DifferentialEndpointReductions",)
+OPERATIONAL_ROOTS = tuple(sorted(
+    {"Operational751Verified", "Operational751SourceCharge", "OperationalCounterLedger"}
+    | {path.stem for path in RECORD.glob("Operational*.lean")}
+))
+OPERATIONAL_TESTS = ("OperationalExact751", "OperationalSignedStages", "OperationalFactorFromMatrix",
+                     "OperationalCenterProgram", "OperationalExteriorProgram", "Operational751Verified",
+                     "OperationalRuntimeIR")
 TARGETS = {
-    "751": (ROOTS_751, TESTS_751),
+    "751": (ROOTS_751 + OPERATIONAL_ROOTS, TESTS_751 + OPERATIONAL_TESTS),
     "reductions": (REDUCTION_ROOTS, REDUCTION_TESTS),
-    "all": (ROOTS_751 + REDUCTION_ROOTS, TESTS_751 + REDUCTION_TESTS),
+    "operational": (OPERATIONAL_ROOTS, OPERATIONAL_TESTS),
+    "all": (ROOTS_751 + REDUCTION_ROOTS + OPERATIONAL_ROOTS,
+            TESTS_751 + REDUCTION_TESTS + OPERATIONAL_TESTS),
 }
 ENDPOINT_THEOREMS = {
+    "Operational751Verified": ("end_to_end",),
+    "Operational751SourceCharge": ("Operational751Verified.source_charge_bound",),
+    "OperationalExact751": ("exact_steps", "below_cutoff", "public_polynomial"),
+    "Operational751Remaining": ("grid_call", "conditional_polynomial"),
+    "OperationalCounterBits": ("no_constant",),
+    "OperationalCounterLedger": ("rows_result", "no_constant", "rows_quadratic"),
+    "OperationalFactorFromMatrix": ("from_matrix", "polynomial"),
     "DifferentialOracleOverhead": ("polynomial_overhead",),
     "Differential751Verified": ("verified", "every_instance"),
     "DifferentialEndpointReductions": ("seven_ninths", "four_fifths", "real_tolerance", "every_instance"),
@@ -57,13 +73,15 @@ def audit_local_theorems(lean, temporary, env, modules):
                      + """  let env ← getEnv
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut checked := 0
+  let mut seen : CollectAxioms.State := {}
   for (name, info) in env.constants.toList do
     let some idx := env.getModuleIdxFor? name | continue
     unless modules.contains (env.header.moduleNames[idx.toNat]!) do continue
     if let .thmInfo _ := info then
-      let deps ← collectAxioms name
-      unless deps.all allowed.contains do
-        throwError "Unexpected theorem dependency for {name}: {deps}"
+      let (_, next) := ((CollectAxioms.collect name).run env).run seen
+      unless next.axioms.all allowed.contains do
+        throwError "Unexpected theorem dependency for {name}: {next.axioms}"
+      seen := next
       checked := checked + 1
   if checked == 0 then throwError "No local theorems found"
   logInfo m!"Checked the transitive axioms of {checked} local theorem declarations."
@@ -108,8 +126,10 @@ def compile_one(lean, env, temporary, name, path):
         raise RuntimeError(f"{name}\n{output}")
     if name in ENDPOINT_THEOREMS:
         for theorem in ENDPOINT_THEOREMS[name]:
-            if f"'{name}.{theorem}' depends on axioms:" not in output:
-                raise RuntimeError(f"missing endpoint axiom report for {name}.{theorem}\n{output}")
+            full_name = theorem if "." in theorem else f"{name}.{theorem}"
+            if (f"'{full_name}' depends on axioms:" not in output
+                    and f"'{full_name}' does not depend on any axioms" not in output):
+                raise RuntimeError(f"missing endpoint axiom report for {full_name}\n{output}")
         print(output.strip(), flush=True)
 
 
