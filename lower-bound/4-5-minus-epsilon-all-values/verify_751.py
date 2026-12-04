@@ -1,4 +1,4 @@
-"""Rebuild and audit the tour guarantee, operational traces and endpoint reductions."""
+"""Rebuild and audit the primitive-time tour theorem, its source, and the endpoint reductions."""
 
 import argparse
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
@@ -24,15 +24,26 @@ OPERATIONAL_ROOTS = tuple(sorted(
 ))
 OPERATIONAL_TESTS = ("OperationalExact751", "OperationalSignedStages", "OperationalFactorFromMatrix",
                      "OperationalCenterProgram", "OperationalExteriorProgram", "Operational751Verified",
-                     "OperationalRuntimeIR")
+                     "OperationalRuntimeIR", "OperationalArithmeticIR")
+PRIMITIVE_ROOTS = ("Primitive751FirstHalt", "PrimitiveDeterminism", "PrimitiveTreeLocality",
+                   "PrimitiveInputExact", "PrimitiveTapeRepresentation")
+PRIMITIVE_TESTS = ("PrimitiveExecution",)
 TARGETS = {
-    "751": (ROOTS_751 + OPERATIONAL_ROOTS, TESTS_751 + OPERATIONAL_TESTS),
+    "751": (ROOTS_751 + OPERATIONAL_ROOTS + PRIMITIVE_ROOTS, TESTS_751 + OPERATIONAL_TESTS + PRIMITIVE_TESTS),
     "reductions": (REDUCTION_ROOTS, REDUCTION_TESTS),
     "operational": (OPERATIONAL_ROOTS, OPERATIONAL_TESTS),
-    "all": (ROOTS_751 + REDUCTION_ROOTS + OPERATIONAL_ROOTS,
-            TESTS_751 + REDUCTION_TESTS + OPERATIONAL_TESTS),
+    "primitive": (PRIMITIVE_ROOTS, PRIMITIVE_TESTS),
+    "all": (ROOTS_751 + REDUCTION_ROOTS + OPERATIONAL_ROOTS + PRIMITIVE_ROOTS,
+            TESTS_751 + REDUCTION_TESTS + OPERATIONAL_TESTS + PRIMITIVE_TESTS),
 }
 ENDPOINT_THEOREMS = {
+    "Primitive751FirstHalt": ("end_to_end", "every_instance"),
+    "PrimitiveFirstPhysical": ("first_halt", "of_costed"),
+    "Primitive751Verified": ("source_instruction", "linked", "end_to_end"),
+    "PrimitiveDeterminism": ("PrimitiveCostedTour.Runs.deterministic",),
+    "PrimitiveTreeLocality": ("PrimitiveTree.Locality.no_single_unary_equality",),
+    "PrimitivePrintCodec": ("PrimitiveOutput.tour_injective",),
+    "PrimitiveTapeRepresentation": ("input_size", "output_tour_faithful"),
     "Operational751Verified": ("end_to_end",),
     "Operational751SourceCharge": ("Operational751Verified.source_charge_bound",),
     "OperationalExact751": ("exact_steps", "below_cutoff", "public_polynomial"),
@@ -89,7 +100,7 @@ def audit_local_theorems(lean, temporary, env, modules):
     subprocess.run([lean, "--trust=0", audit], cwd=REPO, env=env, check=True)
 
 
-def local_graph(roots=ROOTS_751, tests=TESTS_751):
+def local_graph(roots=ROOTS_751, tests=TESTS_751, libraries=None):
     directories = (RECORD, RECORD.parent / "support", RECORD.parent / "7-9-minus-epsilon-all-values")
     sources = {}
     for directory in directories:
@@ -98,9 +109,22 @@ def local_graph(roots=ROOTS_751, tests=TESTS_751):
                 raise ValueError(f"duplicate module {path.stem}")
             sources[path.stem] = path
 
+    verified_external = set()
+
     def imports(path):
-        return [name for line in path.read_text().splitlines() if line.startswith("import ")
-                for name in line.removeprefix("import ").split() if name in sources]
+        dependencies = []
+        for line in path.read_text().splitlines():
+            if not line.startswith("import "):
+                continue
+            for name in line.removeprefix("import ").split():
+                if name in sources:
+                    dependencies.append(name)
+                elif libraries is not None and name not in verified_external:
+                    compiled = Path(*name.split(".")).with_suffix(".olean")
+                    if not any((Path(directory) / compiled).is_file() for directory in libraries):
+                        raise ValueError(f"{path.name} imports missing module {name}")
+                    verified_external.add(name)
+        return dependencies
 
     graph = {}
 
@@ -167,7 +191,7 @@ def main():
         raise ValueError(f"expected Lean {required}, found {version}")
     libraries = mathlib_paths(args.mathlib.resolve())
     roots, tests = TARGETS[args.target]
-    graph, sources = local_graph(roots, tests)
+    graph, sources = local_graph(roots, tests, libraries)
     print(f"{version}\nRebuilding {len(graph)} modules with --trust=0", flush=True)
     with TemporaryDirectory(prefix=f"verified-max-tsp-{args.target}-") as directory:
         temporary = Path(directory)

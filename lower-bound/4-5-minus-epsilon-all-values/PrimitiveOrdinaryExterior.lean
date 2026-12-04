@@ -1,0 +1,38 @@
+import PrimitiveSourcePublicCodecs
+import PrimitiveOrdinaryDerive
+import PrimitiveInputExactAdd
+import PrimitiveInputExactWinner
+import PrimitiveOrdinaryData
+
+/-! Assignment, path transfer and assembly of the exterior candidate. -/
+namespace PrimitiveOrdinary
+open PrimitiveSource
+set_option maxHeartbeats 5500000
+set_option maxRecDepth 16384
+set_option synthInstance.maxHeartbeats 250000
+
+ordinary_certificate TravelMoves for (@OperationalTravelMoves.step) using [PrimitiveSource.exact_add,PrimitiveSource.exact_winner,MatchingPredicates,TwoPaths]
+
+ordinary_certificate Absorb for (@OperationalAbsorb.step) using [PrimitiveSource.exact_add,PrimitiveSource.exact_winner,AbsorbSplit,MatchingPredicates,MatrixReads,PathData,TravelMoves,TwoPaths]
+
+ordinary_certificate AssignmentRequest for (@OperationalAssignmentRequest.step) using [PrimitiveSource.exact_add,PrimitiveSource.exact_winner,AssignmentListsFive,AssignmentListsNat,MatchingPredicates,MatrixReads]
+
+ordinary_certificate AssignmentMultiplier for (@OperationalAssignmentMultiplier.step) using [PrimitiveSource.exact_add,PrimitiveSource.exact_winner,AssignmentListsFive,AssignmentListsNat,AssignmentRequest,MatchingPredicates,MatrixReads]
+
+ordinary_certificate AssignmentScore for (@OperationalAssignmentScore.step) using [PrimitiveSource.exact_add,PrimitiveSource.exact_winner,AssignmentListsFive,AssignmentListsNat,AssignmentMultiplier,AssignmentRequest,MatchingPredicates,MatrixReads]
+
+ordinary_certificate AssignmentTable for (@OperationalAssignmentTable.step) using [PrimitiveSource.exact_add,PrimitiveSource.exact_winner,AssignmentListsFive,AssignmentListsNat,AssignmentMultiplier,AssignmentRequest,AssignmentScore,MatchingPredicates,MatrixReads]
+
+ordinary_certificate AssignmentCertified for (@OperationalAssignmentCertified.step) using [PrimitiveSource.exact_add,PrimitiveSource.exact_winner,AssignmentListsFive,AssignmentListsNat,AssignmentRequest,MatchingPredicates,MatrixReads]
+
+ordinary_certificate TravelBatch for (@OperationalTravelBatch.step) using [PrimitiveSource.exact_add,PrimitiveSource.exact_winner,AssignmentListsFive,AssignmentListsNat,AssignmentRequest,MatchingPredicates,MatrixReads]
+
+ordinary_certificate TravelRow for (@OperationalTravelRow.step) using [PrimitiveSource.exact_add,PrimitiveSource.exact_winner,AssignmentListsFive,AssignmentListsNat,AssignmentRequest,MatchingPredicates,MatrixReads,TravelBatch,TravelMoves,TwoPaths]
+
+ordinary_certificate TravelResidual for (@OperationalTravelResidual.step) using [PrimitiveSource.exact_add,PrimitiveSource.exact_winner,AssignmentListsFive,AssignmentListsNat,MatchingPredicates,TravelGaps]
+
+ordinary_certificate Travel for (@OperationalTravel.step) using [PrimitiveSource.exact_add,PrimitiveSource.exact_winner,AssignmentCertified,AssignmentListsFive,AssignmentListsNat,AssignmentRequest,MatchingPredicates,MatrixReads,TravelBatch,TravelGaps,TravelMoves,TravelResidual,TravelRow,TwoPaths]
+
+ordinary_certificate ExteriorProgram for (@OperationalExteriorProgram.step) using [PrimitiveSource.exact_add,PrimitiveSource.exact_winner,Absorb,AbsorbSplit,AssignmentCertified,AssignmentListsFive,AssignmentListsNat,AssignmentMultiplier,AssignmentRequest,AssignmentScore,AssignmentTable,ExteriorLists,MatchingPredicates,MatrixReads,PathData,Travel,TravelBatch,TravelGaps,TravelMoves,TravelResidual,TravelRow,TwoPaths]
+
+end PrimitiveOrdinary

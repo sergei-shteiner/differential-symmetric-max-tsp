@@ -10,13 +10,13 @@ The targets include 79%, 79.9% and 79.99% for arbitrarily many distinct weights,
 
 | Differential guarantee on every signed symmetric rational instance | Ordinary algorithm supplied to the formal proof |
 | --- | --- |
-| $751/1000$, including this endpoint | The repository supplies the algorithm. Lean checks the tour guarantee, the exact first halting time and a polynomial bound on transitions for every city count. [Clocked algorithm and joint theorem](Operational751Verified.lean) · [Running-time audit](OperationalVerification.md) |
+| $751/1000$, including this endpoint | The repository supplies the algorithm. Lean verifies the emitted tour, its differential score and a polynomial bound on elementary interpreter transitions from serialized input to binary output, and the exact clock reading at first halt. [Joint theorem](Primitive751FirstHalt.lean) · [Machine model and reproduction](PrimitiveVerification.md) |
 | Every fixed rational $0<\rho<7/9$ | Supply an ordinary $7/9$ program with its quality and polynomial cost bounds. [Reduction](DifferentialEndpointReductions.lean) |
 | Every fixed rational $0<\rho<4/5$ | Supply an ordinary $4/5$ program with its quality and polynomial cost bounds. [Reduction](DifferentialEndpointReductions.lean) |
 
-For either reduction, the ordinary program receives a finite symmetric matrix of nonnegative integers. The proved conclusion concerns a single run on the original encoded rational input. It returns a permutation of the cities whose cyclic score meets the chosen differential target, with cost polynomial in the input's encoded length for that fixed target. The two reductions share the argument below and allow negative weights, ties and any number of distinct weights in the original instance. [The two specializations](DifferentialEndpointReductions.lean)
+For either reduction, the ordinary program receives a finite symmetric matrix of nonnegative integers. The proved conclusion concerns a single run on the original encoded rational input. It returns a permutation of the cities whose cyclic score meets the chosen differential target, with a reported charge polynomial in the encoded input length for that fixed target. The two reductions share the argument below and allow negative weights, ties and any number of distinct weights in the original instance. [The two specializations](DifferentialEndpointReductions.lean)
 
-For a fixed real tolerance, `real_tolerance` first chooses a smaller rational tolerance and proves the real-valued score bound for the same algorithm. The program makes zero ordinary calls in the exact branch and one call on the clipped matrix in the large branch. For every supplied program, one polynomial in the encoded input length bounds the reduction's work outside that call. The constants are independent of the supplied program. The total running-time interpretation requires the ordinary implementation to account faithfully for its own operations. [Polynomial overhead theorem](DifferentialOracleOverhead.lean) · [Ordinary input and cost specification](DifferentialRatioProgram.lean)
+For a fixed real tolerance, `real_tolerance` first chooses a smaller rational tolerance and proves the real-valued score bound for the same algorithm. The program makes zero ordinary calls in the exact branch and one call on the clipped matrix in the large branch. For every supplied program, one polynomial in the encoded input length bounds the charge reported outside that call. The constants are independent of the supplied program. A running-time interpretation requires an operational justification of these charges and of the ordinary solver’s own accounting. [Polynomial overhead theorem](DifferentialOracleOverhead.lean) · [Ordinary input and cost specification](DifferentialRatioProgram.lean)
 
 ## 1. Centering the weights
 
@@ -83,10 +83,12 @@ This also covers $H=0$, negative $m_s$ and equal tour weights. Adding back $2\su
 
 ## Verification
 
-From the repository root with Lean 4.14.0 and a built mathlib checkout at revision `4bbdccd9c5f862bf90ff12f0a9e2c8be032b9a84`, rebuild the reductions and check their axioms with
+Use Lean 4.14.0 and a built Mathlib checkout at revision `4bbdccd9c5f862bf90ff12f0a9e2c8be032b9a84`. From the repository root use `primitive` for the unconditional 75.1% instruction bound, `reductions` for the conditional ratio transfers, or `all` for both together with the operational and source checks.
 
 ```sh
+python3 -B lower-bound/4-5-minus-epsilon-all-values/verify_751.py --target primitive --mathlib /path/to/mathlib4
 python3 -B lower-bound/4-5-minus-epsilon-all-values/verify_751.py --target reductions --mathlib /path/to/mathlib4
+python3 -B lower-bound/4-5-minus-epsilon-all-values/verify_751.py --target all --mathlib /path/to/mathlib4
 ```
 
 For the original manuscript's component checks, run `python3 -B lower-bound/4-5-minus-epsilon-all-values/verify_record.py` from the repository root with the pinned Lean 4.14.0. The Python checks use only the standard library.
@@ -95,4 +97,4 @@ For the original manuscript's component checks, run `python3 -B lower-bound/4-5-
 * [Layer moments](layer_variance.lean) prove the conditional mean and second-moment identities for the actual finite sum over all free layer assignments, the resulting variance bound for capped weights, and an upper bound on the positive part of the overload from these same finite moments. [Endpoint and transfer lemmas](transfer.lean) prove the pairwise endpoint estimate from its marginal inputs, clipping arithmetic and the finite error budget. The last theorem connecting ordinary and differential scores takes the signed minimum and repaired-tour inequalities as hypotheses.
 * [Finite layer and tour checks](check_layers.py) enumerate all layer assignments on three small graphs, including a nonuniform stochastic support on seven vertices. The script decomposes the actual fractional matchings into distributions using exact rational arithmetic, verifies the conditional moments, and checks endpoint correlations. It also enumerates 9,308 oriented cyclic joins and carries out 120 constructive forbidden-edge repairs.
 
-The later Lean development joins the centering, short-tour estimate and constructive repair into a program with a proved bound on its reported charge. Its two ratio specializations expose the ordinary solver's guarantee and polynomial cost as hypotheses. The separate $751/1000$ theorem provides its own solver, discharging the algorithmic premises for that target. [Both reduction theorems](DifferentialEndpointReductions.lean) · [Self-contained clocked algorithm](Operational751Verified.lean) · [Earlier Ore exchange proof](../4-5-two-values/algorithm_ore.lean)
+The later Lean development joins the centering, short-tour estimate and constructive repair into a program with a proved bound on its reported charge. Its two ratio specializations expose the ordinary solver's guarantee and polynomial cost as hypotheses. The separate $751/1000$ theorem provides its own solver, discharging the algorithmic premises for that target. [Both reduction theorems](DifferentialEndpointReductions.lean) · [Self-contained primitive program and cost bound](Primitive751Verified.lean) · [Earlier Ore exchange proof](../4-5-two-values/algorithm_ore.lean)
